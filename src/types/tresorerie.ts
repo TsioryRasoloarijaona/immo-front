@@ -1,7 +1,7 @@
 // DTO de FEATURE-n3-recettes-depenses.md (noms du fil, docs/api-docsV4.json).
 import type { UUID } from '../types';
 
-export type ModuleTresorerie = 'PRJ' | 'BUY';
+export type ModuleTresorerie = 'PRJ' | 'BUY' | 'STL';
 export type DateTresorerie = 'PIECE' | 'ECHEANCE' | 'POINTAGE' | 'POINTAGE_REPORTE';
 export type SensTresorerie = 'DEBIT' | 'CREDIT';
 export type VueRecette = 'proforma' | 'factures' | 'avoirs' | 'encaissements';

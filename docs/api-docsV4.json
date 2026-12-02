@@ -7488,7 +7488,8 @@
               "type": "string",
               "enum": [
                 "PRJ",
-                "BUY"
+                "BUY",
+                "STL"
               ]
             }
           },
@@ -7684,7 +7685,7 @@
             }
           },
           "400": {
-            "description": "module absent ou hors PRJ/BUY, ou filtre mal formé."
+            "description": "module absent ou hors PRJ/BUY/STL, ou filtre mal formé."
           },
           "403": {
             "description": "Droit OMRAN de l'écran absent."
@@ -7696,7 +7697,7 @@
           "Trésorerie"
         ],
         "summary": "Créer un décaissement et ses affectations",
-        "description": "Crée un règlement débit (`IsCredit = 0`) du module PRJ ou BUY et ses affectations aux pièces d'achat\n(`StlSettlementLine.BuyDocumentId`). Exige la lecture de l'écran et `toolNew`. Ordre des refus : 404 (société, fournisseur,\ncompte ou pièce inconnus ou invisibles) → 403 → 400 → 409. Montant brut du règlement (`AmountBase`) > 0 ; retenues à la\nsource (`retenues`, lignes `StlDeduction`) : `AmountRS` = Σ des lignes, net `Amount = AmountBase − AmountRS`, `RsRatio =\nAmountRS / AmountBase` (0 si brut nul) ; pas de timbre. `retenues` absent et `ManageRS = 1` : une ligne automatique du\nfournisseur (`CfgTier.RsRatio ≠ 0`) ; `[]` = aucune retenue. `retenues` non vide avec `ManageRS = 0` : 409 « La retenue à\nla source n'est pas activée. » ; ligne à montant retenu 0 : 400 « Vous devez corriger le montant ou supprimer la ligne ! ».\nLes codes P.P / C.R.A.S du corps sont ignorés (attribués par leurs POST). Une ligne d'historique `StlSettlementHistory`\nest écrite. Refus 400, messages OMRAN : aucune ligne\nsans `CanSaveWithoutAffectation` (R-a), Σ lignes > montant (R-b), ligne à 0 (R-c), devise de pièce différente (R-d), date\nde pointage sans compte (R-e), échéance < date pièce (R-f), pointage sans statut POINTED (R-g), POINTED sans pointage\n(R-h), référence / notaire / compte obligatoires selon le type (R-k), statut CANCELED, pièce d'un autre fournisseur, pièce\nrépétée, compte d'une autre société, ligne > reste à payer de la pièce. 409 : référence déjà utilisée pour un type à\nréférence unique (même type, sens et compte, R-l) ; pointage à une date ≤ dernier rapprochement du compte (R-i, message\n« dernier » corrigé de l'OMRAN « dérnier »).",
+        "description": "Crée un règlement débit (`IsCredit = 0`) du module PRJ, BUY ou STL et ses affectations aux pièces d'achat\n(`StlSettlementLine.BuyDocumentId`). Exige la lecture de l'écran et `toolNew`. Ordre des refus : 404 (société, fournisseur,\ncompte ou pièce inconnus ou invisibles) → 403 → 400 → 409. Montant brut du règlement (`AmountBase`) > 0 ; retenues à la\nsource (`retenues`, lignes `StlDeduction`) : `AmountRS` = Σ des lignes, net `Amount = AmountBase − AmountRS`, `RsRatio =\nAmountRS / AmountBase` (0 si brut nul) ; pas de timbre. `retenues` absent et `ManageRS = 1` : une ligne automatique du\nfournisseur (`CfgTier.RsRatio ≠ 0`) ; `[]` = aucune retenue. `retenues` non vide avec `ManageRS = 0` : 409 « La retenue à\nla source n'est pas activée. » ; ligne à montant retenu 0 : 400 « Vous devez corriger le montant ou supprimer la ligne ! ».\nLes codes P.P / C.R.A.S du corps sont ignorés (attribués par leurs POST). Une ligne d'historique `StlSettlementHistory`\nest écrite. Refus 400, messages OMRAN : aucune ligne\nsans `CanSaveWithoutAffectation` (R-a), Σ lignes > montant (R-b), ligne à 0 (R-c), devise de pièce différente (R-d), date\nde pointage sans compte (R-e), échéance < date pièce (R-f), pointage sans statut POINTED (R-g), POINTED sans pointage\n(R-h), référence / notaire / compte obligatoires selon le type (R-k), statut CANCELED, pièce d'un autre fournisseur, pièce\nrépétée, compte d'une autre société, ligne > reste à payer de la pièce. 409 : référence déjà utilisée pour un type à\nréférence unique (même type, sens et compte, R-l) ; pointage à une date ≤ dernier rapprochement du compte (R-i, message\n« dernier » corrigé de l'OMRAN « dérnier »).",
         "operationId": "creer_1",
         "requestBody": {
           "content": {
@@ -29099,7 +29100,8 @@
               "type": "string",
               "enum": [
                 "PRJ",
-                "BUY"
+                "BUY",
+                "STL"
               ]
             }
           },
@@ -29295,7 +29297,7 @@
             }
           },
           "400": {
-            "description": "vue inconnue, dateSur POINTAGE* sur une pièce ; module absent ou hors PRJ/BUY, ou filtre mal formé."
+            "description": "vue inconnue, dateSur POINTAGE* sur une pièce ; module absent ou hors PRJ/BUY/STL, ou filtre mal formé."
           },
           "403": {
             "description": "Droit OMRAN de l'écran absent."
@@ -29355,13 +29357,14 @@
           {
             "name": "module",
             "in": "query",
-            "description": "PRJ ou BUY.",
+            "description": "PRJ, BUY ou STL.",
             "required": true,
             "schema": {
               "type": "string",
               "enum": [
                 "PRJ",
-                "BUY"
+                "BUY",
+                "STL"
               ]
             },
             "example": "PRJ"
@@ -29379,7 +29382,7 @@
             }
           },
           "400": {
-            "description": "module absent ou hors PRJ/BUY."
+            "description": "module absent ou hors PRJ/BUY/STL."
           },
           "403": {
             "description": "Droit OMRAN de l'écran ou de l'action absent."
@@ -29442,13 +29445,14 @@
           {
             "name": "module",
             "in": "query",
-            "description": "PRJ ou BUY.",
+            "description": "PRJ, BUY ou STL.",
             "required": true,
             "schema": {
               "type": "string",
               "enum": [
                 "PRJ",
-                "BUY"
+                "BUY",
+                "STL"
               ]
             },
             "example": "PRJ"
@@ -29538,7 +29542,8 @@
               "type": "string",
               "enum": [
                 "PRJ",
-                "BUY"
+                "BUY",
+                "STL"
               ]
             }
           },
@@ -29734,7 +29739,7 @@
             }
           },
           "400": {
-            "description": "sens absent ou invalide ; module absent ou hors PRJ/BUY, ou filtre mal formé."
+            "description": "sens absent ou invalide ; module absent ou hors PRJ/BUY/STL, ou filtre mal formé."
           },
           "403": {
             "description": "Droit OMRAN de l'écran absent."
@@ -53167,14 +53172,15 @@
       },
       "SaisieDecaissementDto": {
         "type": "object",
-        "description": "Saisie d'un décaissement (règlement débit PRJ ou BUY), à la création comme à la modification.",
+        "description": "Saisie d'un décaissement (règlement débit PRJ, BUY ou STL), à la création comme à la modification.",
         "properties": {
           "module": {
             "type": "string",
-            "description": "PRJ ou BUY ; requis à la création, ignoré à la modification.",
+            "description": "PRJ, BUY ou STL ; requis à la création, ignoré à la modification.",
             "enum": [
               "PRJ",
-              "BUY"
+              "BUY",
+              "STL"
             ]
           },
           "societeId": {
