@@ -41,8 +41,14 @@ const NOUVEAU = 'nouveau';
 
 const classeLigne = (r: DecaissementLigneDto) => (r.statut === 'CANCELED' ? 'text-muted-foreground line-through' : undefined);
 
+const RACINES: Record<ModuleTresorerie, string> = {
+  PRJ: '/projet/depenses/decaissements',
+  BUY: '/achat/depenses/decaissements',
+  STL: '/achat/depenses/decaissements-tresorerie',
+};
+
 export default function DecaissementsList({ module }: Readonly<{ module: ModuleTresorerie }>) {
-  const racine = module === 'PRJ' ? '/projet/depenses/decaissements' : '/achat/depenses/decaissements';
+  const racine = RACINES[module];
   const { id } = useParams();
   const navigate = useNavigate();
   const filtres = useFiltresTresorerie(module);

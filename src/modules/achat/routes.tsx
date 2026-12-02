@@ -36,6 +36,7 @@ const achat: ModuleApp = {
       { path: `${v.chemin}/:id`, element: <DocumentsAchatList key={v.cle} vue={v} /> },
     ]),
     { path: '/achat/depenses/decaissements/:id?', element: <DecaissementsList key="achat" module="BUY" /> },
+    { path: '/achat/depenses/decaissements-tresorerie/:id?', element: <DecaissementsList key="stl" module="STL" /> },
     { path: '/achat/depenses/affectations', element: <AffectationsList key="debit" module="BUY" sens="DEBIT" /> },
     { path: '/achat/recettes/affectations', element: <AffectationsList key="credit" module="BUY" sens="CREDIT" /> },
     ...VUES_RECETTES.map((vue) => ({ path: `/achat/recettes/${vue}`, element: <RecettesList key={vue} vue={vue} module="BUY" /> })),

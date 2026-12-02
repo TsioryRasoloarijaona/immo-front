@@ -30,6 +30,7 @@ export const arbreAchat: ArbreModule = () => [
       { to: `${DEPENSES}/documents-a-regler${BUY}`, libelle: 'Documents à régler', Icone: Receipt },
       { to: `${DEPENSES}/avoirs${BUY}`, libelle: 'Avoirs', Icone: FileMinus },
       { to: `${DEPENSES}/decaissements`, libelle: 'Décaissements', Icone: Banknote },
+      { to: `${DEPENSES}/decaissements-tresorerie`, libelle: 'Décaissements trésorerie', Icone: Wallet },
       { to: `${DEPENSES}/affectations`, libelle: 'Affectations', Icone: Link2 },
     ],
   },
