@@ -7685,7 +7685,7 @@
             }
           },
           "400": {
-            "description": "module absent ou hors PRJ/BUY, ou filtre mal formé."
+            "description": "module absent ou hors PRJ/BUY/STL, ou filtre mal formé."
           },
           "403": {
             "description": "Droit OMRAN de l'écran absent."
@@ -29297,7 +29297,7 @@
             }
           },
           "400": {
-            "description": "vue inconnue, dateSur POINTAGE* sur une pièce ; module absent ou hors PRJ/BUY, ou filtre mal formé."
+            "description": "vue inconnue, dateSur POINTAGE* sur une pièce ; module absent ou hors PRJ/BUY/STL, ou filtre mal formé."
           },
           "403": {
             "description": "Droit OMRAN de l'écran absent."
@@ -29382,7 +29382,7 @@
             }
           },
           "400": {
-            "description": "module absent ou hors PRJ/BUY."
+            "description": "module absent ou hors PRJ/BUY/STL."
           },
           "403": {
             "description": "Droit OMRAN de l'écran ou de l'action absent."
@@ -29739,7 +29739,7 @@
             }
           },
           "400": {
-            "description": "sens absent ou invalide ; module absent ou hors PRJ/BUY, ou filtre mal formé."
+            "description": "sens absent ou invalide ; module absent ou hors PRJ/BUY/STL, ou filtre mal formé."
           },
           "403": {
             "description": "Droit OMRAN de l'écran absent."
