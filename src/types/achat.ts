@@ -3,6 +3,12 @@ import type { UUID } from '../types';
 
 export type NatureDocumentAchat = 'INVOICE' | 'ORDER' | 'QUOTE' | 'DOCUMENT_TO_PAY' | 'DELIVRY' | 'REFUND';
 
+/** FEATURE-imp1 R1 : impression proposée (droit vérifié) ; `code` à passer à …/impressions/{code}.pdf. */
+export interface ImpressionDisponibleDto {
+  code: string;
+  libelle: string;
+}
+
 export interface FiltresDocumentsAchat {
   natures?: NatureDocumentAchat[];
   statutIds?: UUID[];

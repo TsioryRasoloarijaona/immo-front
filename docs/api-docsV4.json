@@ -50940,6 +50940,92 @@
         }
       }
     },
+    "/api/achat/documents/{id}/impressions": {
+      "get": {
+        "tags": [
+          "Achat"
+        ],
+        "summary": "Impressions proposées pour une pièce d'achat, selon sa nature et les droits du compte",
+        "description": "États OMRAN (`AdmReportData`) imprimables pour la nature de la pièce, chacun gardé par le droit `toolPrint` de la **liste** de sa nature : facture → `fiche`, `virement` (`Yes.Stl.Front.Debit.InvoiceList.toolPrint`) ; avoir → `fiche` (`Yes.Stl.Front.Debit.RefundList.toolPrint`) ; pièce à payer → `fiche` (`Yes.Stl.Front.Debit.DocumentToPayList.toolPrint`). L'Administrateur a tous les droits. Droit absent ou autre nature (bon de commande, devis, livraison…) → liste vide, jamais 403. Voir `instructions/FEATURE-imp1-impression-factures.md`.",
+        "operationId": "lister_40",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la pièce (BuyDocument.PKey).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "États imprimables, dans l'ordre OMRAN ; vide sans droit ou sans état.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImpressionDisponibleDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pièce introuvable ou hors périmètre (même règle que la fiche)."
+          }
+        }
+      }
+    },
+    "/api/achat/documents/{id}/impressions/{code}.pdf": {
+      "get": {
+        "tags": [
+          "Achat"
+        ],
+        "summary": "Impression d'une pièce d'achat par code d'état (PDF inline)",
+        "description": "Ordre des refus : 404 pièce invisible ou inconnue → 404 code non proposé pour la nature (ex. `virement` sur un avoir, code inconnu) → 403 droit d'impression de la nature absent. Nom du fichier : `<code>-<code de la pièce>.pdf`, `/` remplacé par `-`. `virement` rend le même document que `paiement-approuve.pdf` ; `fiche` reproduit la fiche OMRAN de la nature (en-tête, lignes, TVA, totaux et retenues, règlements, reste à régler, pied « Edité le … / Page n / m »), montants relus en base sans recalcul.",
+        "operationId": "imprimer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id de la pièce (BuyDocument.PKey).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "description": "Code de l'impression (voir la liste).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "fiche"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF.",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "403": {
+            "description": "Droit d'impression de la liste de la nature absent."
+          },
+          "404": {
+            "description": "Pièce introuvable ou hors périmètre, ou code non proposé pour sa nature."
+          }
+        }
+      }
+    },
     "/api/achat/documents/totaux": {
       "get": {
         "tags": [
@@ -90984,6 +91070,22 @@
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "ImpressionDisponibleDto": {
+        "type": "object",
+        "description": "Impression proposée pour une pièce d'achat (état OMRAN AdmReportData), droit d'impression vérifié.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Code stable de l'impression, à passer à …/impressions/{code}.pdf.",
+            "example": "fiche"
+          },
+          "libelle": {
+            "type": "string",
+            "description": "Libellé OMRAN de l'état.",
+            "example": "FICHE"
           }
         }
       },

@@ -7,6 +7,7 @@ import type {
   DocumentAchatListItemDto,
   FiltresDocumentsAchat,
   FiltresPositionsFournisseurs,
+  ImpressionDisponibleDto,
   LignePositionDto,
   ModelePieceAchatDto,
   PositionsFournisseursDto,
@@ -33,10 +34,15 @@ export function getDocumentAchat(id: UUID): Promise<DocumentAchatDetailDto> {
   return request('GET', `${DOCUMENTS}/${id}`);
 }
 
-/** FEATURE-lc8b : PDF « Paiement approuvé » ; 404 pièce, 403 droit toolPrint, 409 pas une facture. */
-export function paiementApprouvePdf(id: UUID): Promise<Blob> {
+/** FEATURE-imp1 R1 : 200 [] sans droit ou nature sans état ; 404 pièce invisible. */
+export function getImpressionsAchat(id: UUID): Promise<ImpressionDisponibleDto[]> {
+  return request('GET', `${DOCUMENTS}/${id}/impressions`);
+}
+
+/** FEATURE-imp1 R2 : 404 pièce ou code non proposé, 403 droit d'impression absent. */
+export function impressionAchatPdf(id: UUID, code: string): Promise<Blob> {
   return fetchByteEndpointBlob(
-    `${API_BASE_URL}${DOCUMENTS}/${encodeURIComponent(id)}/paiement-approuve.pdf`,
+    `${API_BASE_URL}${DOCUMENTS}/${encodeURIComponent(id)}/impressions/${encodeURIComponent(code)}.pdf`,
     'application/pdf',
   );
 }
