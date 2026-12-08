@@ -34,14 +34,6 @@ export function getDocumentAchat(id: UUID): Promise<DocumentAchatDetailDto> {
   return request('GET', `${DOCUMENTS}/${id}`);
 }
 
-/** FEATURE-lc8b : PDF « Paiement approuvé » ; 404 pièce, 403 droit toolPrint, 409 pas une facture. */
-export function paiementApprouvePdf(id: UUID): Promise<Blob> {
-  return fetchByteEndpointBlob(
-    `${API_BASE_URL}${DOCUMENTS}/${encodeURIComponent(id)}/paiement-approuve.pdf`,
-    'application/pdf',
-  );
-}
-
 /** FEATURE-imp1 R1 : 200 [] sans droit ou nature sans état ; 404 pièce invisible. */
 export function getImpressionsAchat(id: UUID): Promise<ImpressionDisponibleDto[]> {
   return request('GET', `${DOCUMENTS}/${id}/impressions`);
