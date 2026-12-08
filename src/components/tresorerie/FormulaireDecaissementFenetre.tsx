@@ -12,8 +12,9 @@ import { getBanques, oublierLecturesRecentes } from '../../lib/api';
 import { getReferentielsAchat } from '../../lib/apiAchat';
 import { getReferentielPatrimoine } from '../../lib/apiPatrimoine';
 import {
-  creerDecaissement, genererCodeFeuillePaiement, genererCodeFeuilleRs, getDecaissement, lireReferentielsDecaissement, modifierDecaissement,
+  creerDecaissement, genererCodeFeuillePaiement, genererCodeFeuilleRs, getDecaissement, getImpressionsDecaissement, impressionDecaissementPdf, lireReferentielsDecaissement, modifierDecaissement,
 } from '../../lib/apiTresorerie';
+import MenuImpressionsAchat from '../achat/MenuImpressionsAchat';
 import { useToast } from '../../lib/toastContext';
 import { brouillonVide, partMasquee, verifier, versRequete } from '../../lib/saisieDecaissement';
 import { errorMessage, refetchAllApis, useApi } from '../../lib/useApi';
@@ -99,6 +100,7 @@ function Saisie({ module, referentiels: ref, fiche, initial, tiers, banques, tie
         {ref.gestionRs && (
           <Button type="button" variant="ghost" size="sm" disabled={enCours} onClick={() => void genererCode(genererCodeFeuilleRs, 'codeFeuilleRs')}><FileCheck /> C.R.A.S.</Button>
         )}
+        {id && <MenuImpressionsAchat pieceId={id} charger={getImpressionsDecaissement} imprimerPdf={impressionDecaissementPdf} />}
         <Button type="button" variant="ghost" size="sm" onClick={onFermer}><X /> Annuler</Button>
         {message && <span role="alert" className="ml-2 text-body text-destructive">{message}</span>}
       </BarreIcones>

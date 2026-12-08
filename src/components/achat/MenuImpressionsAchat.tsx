@@ -1,19 +1,23 @@
 import { Printer } from 'lucide-react';
 import { ouvrirBlobDansOnglet } from '../../lib/api';
-import { getImpressionsAchat, impressionAchatPdf } from '../../lib/apiAchat';
 import { useToast } from '../../lib/toastContext';
 import { errorMessage, useApi } from '../../lib/useApi';
 import type { UUID } from '../../types';
+import type { ImpressionDisponibleDto } from '../../types/achat';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
 
 /** Icône « Imprimer » : liste les états proposés par le serveur ; liste vide ou erreur de chargement, rien à afficher. */
-export default function MenuImpressionsAchat({ pieceId }: Readonly<{ pieceId: UUID }>) {
+export default function MenuImpressionsAchat({ pieceId, charger, imprimerPdf }: Readonly<{
+  pieceId: UUID;
+  charger: (id: UUID) => Promise<ImpressionDisponibleDto[]>;
+  imprimerPdf: (id: UUID, code: string) => Promise<Blob>;
+}>) {
   const showToast = useToast();
-  const { data, loading, error } = useApi(() => getImpressionsAchat(pieceId), [pieceId]);
+  const { data, loading, error } = useApi(() => charger(pieceId), [pieceId]);
 
   async function imprimer(code: string) {
     try {
-      await ouvrirBlobDansOnglet(() => impressionAchatPdf(pieceId, code));
+      await ouvrirBlobDansOnglet(() => imprimerPdf(pieceId, code));
     } catch (err) {
       showToast({ texte: errorMessage(err), variante: 'erreur' });
     }

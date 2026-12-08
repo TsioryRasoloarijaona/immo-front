@@ -20,7 +20,7 @@ import {
 } from './ongletsDocumentAchat';
 import { AvoirsAchat, LienPiece, PiecesLieesAchat } from './ongletsLiensAchat';
 import { ApiError } from '../../lib/api';
-import { getDocumentAchat } from '../../lib/apiAchat';
+import { getDocumentAchat, getImpressionsAchat, impressionAchatPdf } from '../../lib/apiAchat';
 import { intituleDocumentAchat, libelleStatutAchat, tonStatutAchat } from '../../lib/documentsAchat';
 import { ongletsPieceAchat, type OngletPieceAchat } from '../../lib/fichePieceAchat';
 import { formatCurrency, formatDate } from '../../lib/format';
@@ -98,7 +98,7 @@ function CorpsDocument({ d, onOuvrir, onChange, onFermer, onModifier }: Readonly
     <>
       <BarreIcones className="flex shrink-0 items-center gap-1 border-b border-border px-3 py-1">
         <BarreActionsPieceAchat piece={d} onChange={onChange} onFermer={onFermer} onModifier={onModifier} onOuvrir={onOuvrir} />
-        <MenuImpressionsAchat pieceId={d.id} />
+        <MenuImpressionsAchat pieceId={d.id} charger={getImpressionsAchat} imprimerPdf={impressionAchatPdf} />
       </BarreIcones>
       <div className="grid max-h-[52%] shrink-0 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-4 overflow-auto border-b border-border px-4 py-3">
         <EnteteDocument d={d} onOuvrir={onOuvrir} />

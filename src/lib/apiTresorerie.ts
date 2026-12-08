@@ -1,6 +1,7 @@
 // Endpoints de FEATURE-n3-recettes-depenses.md : trésorerie Projet / Achat, en lecture.
-import { request } from './api';
+import { API_BASE_URL, fetchByteEndpointBlob, request } from './api';
 import type { UUID } from '../types';
+import type { ImpressionDisponibleDto } from '../types/achat';
 import type {
   AffectationLigneDto,
   CodeFeuilleDto,
@@ -30,6 +31,19 @@ export function getDecaissements(
 /** 404 si le décaissement est inconnu ou invisible. */
 export function getDecaissement(id: UUID): Promise<DecaissementFicheDto> {
   return request('GET', `${RACINE}/decaissements/${id}`);
+}
+
+/** FEATURE-imp2 R1 : 200 [] sans droit d'impression ; 403 / 404 comme la fiche. */
+export function getImpressionsDecaissement(id: UUID): Promise<ImpressionDisponibleDto[]> {
+  return request('GET', `${RACINE}/decaissements/${id}/impressions`);
+}
+
+/** FEATURE-imp2 R2 : refus de la fiche, puis 404 code non proposé, puis 403 droit d'impression. */
+export function impressionDecaissementPdf(id: UUID, code: string): Promise<Blob> {
+  return fetchByteEndpointBlob(
+    `${API_BASE_URL}${RACINE}/decaissements/${encodeURIComponent(id)}/impressions/${encodeURIComponent(code)}.pdf`,
+    'application/pdf',
+  );
 }
 
 export function getAffectations(

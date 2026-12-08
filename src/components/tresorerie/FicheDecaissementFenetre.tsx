@@ -6,7 +6,8 @@ import { Button } from '../ui/button';
 import { Card, Field, FieldGrid } from '../ui';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
 import EtatReglement from './EtatReglement';
-import { getDecaissement } from '../../lib/apiTresorerie';
+import MenuImpressionsAchat from '../achat/MenuImpressionsAchat';
+import { getDecaissement, getImpressionsDecaissement, impressionDecaissementPdf } from '../../lib/apiTresorerie';
 import { formatCurrency, formatDate, pluriel } from '../../lib/format';
 import { accesRefuse } from '../../lib/tresorerie';
 import type { VoisinsFiche } from '../../lib/fenetreFiche';
@@ -45,9 +46,10 @@ export default function FicheDecaissementFenetre({
       voisins={voisins}
       onFermer={onFermer}
     >
-      {onModifier && d && (
+      {d && (
         <BarreIcones className="flex shrink-0 items-center gap-1 border-b border-border px-3 py-1">
-          <Button type="button" variant="ghost" size="sm" onClick={onModifier}><Pencil /> Modifier</Button>
+          {onModifier && <Button type="button" variant="ghost" size="sm" onClick={onModifier}><Pencil /> Modifier</Button>}
+          <MenuImpressionsAchat pieceId={d.id} charger={getImpressionsDecaissement} imprimerPdf={impressionDecaissementPdf} />
         </BarreIcones>
       )}
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-4">
