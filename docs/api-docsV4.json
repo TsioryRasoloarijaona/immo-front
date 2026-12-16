@@ -38309,6 +38309,92 @@
         }
       }
     },
+    "/api/projet/decomptes/{id}/impressions": {
+      "get": {
+        "tags": [
+          "Projet"
+        ],
+        "summary": "Impressions proposées pour un décompte, selon le droit d'impression du compte",
+        "description": "États OMRAN (`AdmReportData` du suivi des marchés) imprimables pour un décompte, dans l'ordre OMRAN : `comparatif` (Tableau comparatif des quantités et des dépenses exécutés et prévues), `cumul-groupes` (CUMUL HT PAR GROUPE), `fiche` (FICHE). Tous gardés par le droit `Yes.Prj.Front.Market.MarketMonitoringList.toolPrint` ; droit absent → liste vide, jamais 403. Le décompte doit être lisible par la fiche `GET /api/projet/decomptes/{id}` : 404 s'il est inconnu ou hors des projets habilités. Voir `instructions/FEATURE-imp3-impression-decomptes.md`.",
+        "operationId": "lister_29",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id du décompte (PrjWorkingOut.PKey).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "États imprimables, dans l'ordre OMRAN ; vide sans droit.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImpressionDisponibleDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Décompte introuvable ou hors périmètre (même règle que la fiche)."
+          }
+        }
+      }
+    },
+    "/api/projet/decomptes/{id}/impressions/{code}.pdf": {
+      "get": {
+        "tags": [
+          "Projet"
+        ],
+        "summary": "Impression d'un décompte par code d'état (PDF inline)",
+        "description": "Ordre des refus : 404 décompte inconnu ou hors périmètre → 404 code non proposé → 403 droit d'impression absent. Nom du fichier : `<code>-<code du décompte>.pdf` (`/` remplacé par `-`), `<code>.pdf` si le décompte n'a pas de code. Les cumuls portent sur les décomptes du même lot jusqu'au numéro imprimé (un ancien décompte montre son état à sa date). `comparatif` est en paysage et regroupe à la fin, sous « Sans chapitre », les lignes du marché sans chapitre. Pied « Edité le … / Page n / m » sur les trois états.",
+        "operationId": "imprimer_1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id du décompte (PrjWorkingOut.PKey).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "description": "Code de l'impression (voir la liste).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "fiche"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF.",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "403": {
+            "description": "Droit d'impression des décomptes absent."
+          },
+          "404": {
+            "description": "Décompte introuvable ou hors périmètre, ou code inconnu."
+          }
+        }
+      }
+    },
     "/api/projet/decomptes/totaux": {
       "get": {
         "tags": [
@@ -39599,7 +39685,7 @@
           "Notifications"
         ],
         "summary": "Notifications du compte appelant, plus récentes d'abord, et nombre de non lues",
-        "operationId": "lister_29",
+        "operationId": "lister_30",
         "parameters": [
           {
             "name": "page",
@@ -41307,7 +41393,7 @@
         ],
         "summary": "Liste paginée des articles racines en vente et de leur statut",
         "description": "Filtres partagés avec la synthèse, plus `statut`, `typeId`, `nature`, `search` et la période `champDate` + `du` / `au` (jours inclus, sur une date du dossier : un article libre n'en a aucune). Article libre : prix du catalogue `StkItem` (formules de la branche libre de la vue OMRAN `ComSaleMonitoringView`), aucune donnée de dossier (même un dossier annulé). Tri sur les noms du catalogue `GET /api/referentiels/colonnes/etat-des-ventes` ; les colonnes sans chemin (`statutLibelle`, `clientNom`, `commercial`, `dossierId` et les montants du dossier : `montantRegle`, `avance`, `netAPayer`, `tropPercu`, taux, prix au m²…) ne sont ni triables ni groupables (400).\n\nMontants du dossier (frais syndic compris), `alerte` et `sousArticles` : même calcul que `GET /api/dossiers` (une seule formule) ; null sur une ligne libre. En demander un coûte deux requêtes par page, un prix au m² une de plus ; aucune si aucun n'est demandé. Un dossier qui retient deux articles racines apparaît sur deux lignes avec les mêmes montants, comme OMRAN.",
-        "operationId": "lister_30",
+        "operationId": "lister_31",
         "parameters": [
           {
             "name": "entiteId",
@@ -46500,7 +46586,7 @@
         ],
         "summary": "Liste paginée des désistements, au périmètre, avec les totaux du filtre",
         "description": "Mêmes règles de visibilité que `GET /api/dossiers` : un désistement n'est listé que si son dossier est visible pour l'appelant (projets affectés, entité juridique active). Montants : ceux enregistrés sur le désistement (recalculés à chaque modification du brouillon, figés à la validation). Tri fixe : date de demande décroissante ; seuls `page` et `size` de la pagination sont lus. `totaux` porte sur tout le filtre.",
-        "operationId": "lister_31",
+        "operationId": "lister_32",
         "parameters": [
           {
             "name": "q",
@@ -47816,7 +47902,7 @@
         ],
         "summary": "Journal d'un objet (patrimoine, prospection, étude, rendez-vous) et de ses lignes enfants",
         "description": "Les lignes sont rendues de la plus récente à la plus ancienne.",
-        "operationId": "lister_32",
+        "operationId": "lister_33",
         "parameters": [
           {
             "name": "objetId",
@@ -48358,7 +48444,7 @@
         ],
         "summary": "Onglet de lecture de la fiche tiers, par date décroissante",
         "description": "Lecture seule. Fournisseurs, contacts et personnels ; conges pour les personnels seuls.",
-        "operationId": "lister_33",
+        "operationId": "lister_34",
         "parameters": [
           {
             "name": "famille",
@@ -48647,7 +48733,7 @@
         ],
         "summary": "Sessions OMRAN, page par page",
         "description": "Lignes triées par date d'ouverture décroissante, à date égale par `PKey` (ordre SQL Server). Sans date : toute la table. `dateFin` est incluse jusqu'au dernier instant du jour (`StartDate < dateFin + 1 jour`). `utilisateur` est une égalité exacte sur `UserDesc`. `ip` cherche une sous-chaîne, `%`, `_` et `[` pris à la lettre. `ouverte=true` ne rend que `State = 2`, `ouverte=false` tout le reste, verrouillées comprises. `totalElements` reflète les filtres ; une page vide n'est pas une erreur.",
-        "operationId": "lister_34",
+        "operationId": "lister_35",
         "parameters": [
           {
             "name": "dateDebut",
@@ -48978,7 +49064,7 @@
         ],
         "summary": "Journal des actions, page par page",
         "description": "Lignes de la période, date décroissante, à date égale par `PKey`. Sans date : les 30 derniers jours. `dateFin` est incluse jusqu'à 23:59:59. `texte` cherche dans `ObjectType` et `ObjectLabel` seulement, `%`, `_` et `[` pris à la lettre ; `utilisateur` est une égalité exacte. `totalElements` reflète les filtres ; une page vide n'est pas une erreur.",
-        "operationId": "lister_35",
+        "operationId": "lister_36",
         "parameters": [
           {
             "name": "dateDebut",
@@ -49226,7 +49312,7 @@
           "Fichiers attachés (administration)"
         ],
         "summary": "Fichiers attachés, page par page, du plus récent au plus ancien",
-        "operationId": "lister_36",
+        "operationId": "lister_37",
         "parameters": [
           {
             "name": "recherche",
@@ -49590,7 +49676,7 @@
         ],
         "summary": "Fiches verrouillées par OMRAN, page par page",
         "description": "Lignes triées par date de verrouillage décroissante, à date égale par `PKey` (ordre SQL Server). Sans date : toute la table. `dateFin` est incluse jusqu'au dernier instant du jour (`LockDate < dateFin + 1 jour`). `recherche` cherche une sous-chaîne dans `Code`, `Description` et `UserDesc`, `%`, `_` et `[` pris à la lettre. Une ligne dont la session n'existe plus reste listée, `utilisateur` à null. `totalElements` reflète les filtres ; une page vide n'est pas une erreur.",
-        "operationId": "lister_37",
+        "operationId": "lister_38",
         "parameters": [
           {
             "name": "etat",
@@ -49690,7 +49776,7 @@
         ],
         "summary": "Journal des e-mails, page par page",
         "description": "Lignes triées par date décroissante, à date égale par `PKey` croissante. Sans date : tout le journal. `dateFin` est incluse jusqu'au dernier instant du jour (`MailDate < dateFin + 1 jour`). `texte` cherche dans `AdmUserDescription`, `Subject`, `DisplayFromName`, `EmailsTo`, `EmailFrom` et `ObjectLabel`, `%`, `_` et `[` pris à la lettre. `utilisateur` est une égalité exacte. `envoye=false` ne rend que les lignes `EmailsSent = 0`. `totalElements` reflète les filtres ; une page vide n'est pas une erreur.",
-        "operationId": "lister_38",
+        "operationId": "lister_39",
         "parameters": [
           {
             "name": "dateDebut",
@@ -49865,7 +49951,7 @@
         ],
         "summary": "Journal des actions, page par page",
         "description": "Lignes triées par date de création décroissante, les lignes sans date en dernier ; à date égale, par `PKey` puis `action`, ordre stable entre les pages. Sans filtre : toute la vue, aucune période préréglée. Deux lignes de même `PKey` et d'`action` différente restent deux lignes, comptées toutes deux dans `totalElements`. `recherche` cherche une sous-chaîne dans `code`, `action`, `description`, `creePar` et `modifiePar`, espaces ignorés des deux côtés, `%`, `_` et `[` pris à la lettre ; vide ou blanche = pas de filtre. Les périodes de création et de modification se cumulent, leurs bornes sont des jours inclus ; une ligne sans date est exclue dès qu'une borne de sa période est posée. Les valeurs vides sont rendues telles quelles. `id` sert de clé de ligne, il n'ouvre aucun objet.",
-        "operationId": "lister_39",
+        "operationId": "lister_40",
         "parameters": [
           {
             "name": "recherche",
@@ -49974,7 +50060,7 @@
         ],
         "summary": "Dernières actions de l'utilisateur ou de son équipe, de la plus récente à la plus ancienne",
         "description": "Union de trois sources, triée par `date` décroissante puis tronquée à `limite` :\n\n- l'historique des prospections (`StrHistory` sans `StrConfigEntityId`) : création, prospect créé ou\n  rattaché, transformation, changement d'étape, archivage, désarchivage ;\n- l'historique des statuts de dossier (`type = DOSSIER_STATUT`) ;\n- les interactions et notes (`ComActionMessage`, `type = INTERACTION`).\n\n**Portée.** `MOI` : seulement les lignes dont l'auteur est l'appelant — une ligne sans auteur n'y\nfigure jamais ; un compte sans `AdmUser` reçoit une liste vide. `EQUIPE` : toutes les lignes des\nprojets du périmètre commercial de l'appelant. Les deux portées appliquent **le même périmètre que\nles listes** (exempté ou sans affectation : aucun filtre ; fiche sans projet : visible) : une\naction sur un projet retiré du périmètre disparaît aussi de `MOI`.\n\nUne ligne d'historique dont la fiche a été supprimée est ignorée, ainsi qu'une interaction\nrattachée à aucune fiche.\n\n**Ordre** : `date` décroissante, puis `id` décroissant comparé **en texte majuscule** (pas l'ordre\nbinaire d'un `uniqueidentifier`).\n\n**« Voir plus ».** Rappeler avec `avant` = `date` **et** `avantId` = `id` de la dernière action\nreçue : la suite repart exactement après elle, sans doublon ni trou, même quand plusieurs actions\npartagent la même date.",
-        "operationId": "lister_40",
+        "operationId": "lister_41",
         "parameters": [
           {
             "name": "portee",
@@ -51036,7 +51122,7 @@
         ],
         "summary": "Impressions proposées pour une pièce d'achat, selon sa nature et les droits du compte",
         "description": "États OMRAN (`AdmReportData`) imprimables pour la nature de la pièce, chacun gardé par le droit `toolPrint` de la **liste** de sa nature : facture → `fiche`, `virement` (`Yes.Stl.Front.Debit.InvoiceList.toolPrint`) ; avoir → `fiche` (`Yes.Stl.Front.Debit.RefundList.toolPrint`) ; pièce à payer → `fiche` (`Yes.Stl.Front.Debit.DocumentToPayList.toolPrint`). L'Administrateur a tous les droits. Droit absent ou autre nature (bon de commande, devis, livraison…) → liste vide, jamais 403. Voir `instructions/FEATURE-imp1-impression-factures.md`.",
-        "operationId": "lister_41",
+        "operationId": "lister_42",
         "parameters": [
           {
             "name": "id",
@@ -51076,7 +51162,7 @@
         ],
         "summary": "Impression d'une pièce d'achat par code d'état (PDF inline)",
         "description": "Ordre des refus : 404 pièce invisible ou inconnue → 404 code non proposé pour la nature (ex. `virement` sur un avoir, code inconnu) → 403 droit d'impression de la nature absent. Nom du fichier : `<code>-<code de la pièce>.pdf`, `/` remplacé par `-`. `virement` rend le même document que `paiement-approuve.pdf` ; `fiche` reproduit la fiche OMRAN de la nature (en-tête, lignes, TVA, totaux et retenues, règlements, reste à régler, pied « Edité le … / Page n / m »), montants relus en base sans recalcul.",
-        "operationId": "imprimer_1",
+        "operationId": "imprimer_2",
         "parameters": [
           {
             "name": "id",
