@@ -16,7 +16,9 @@ import {
   enregistrerDecompte,
   getDecompte,
   genererPieceDecompte,
+  getImpressionsDecompte,
   getLignesRechargeesDecompte,
+  impressionDecomptePdf,
   recalculerDecompte,
   rechargerCumulsDecompte,
   supprimerDecompte,
@@ -257,7 +259,12 @@ function Fiche({ initial }: Readonly<{ initial: DecompteDetailDto }>) {
     <PageShell
       title={`Décompte ${d.code ?? ''}`}
       crumbs={[{ label: 'Décomptes', to: '/projet/decomptes' }, { label: d.code ?? '…' }]}
-      actions={<BarreActionsDecompte d={d} occupe={occupe} onAction={agir} />}
+      actions={
+        <>
+          <BarreActionsDecompte d={d} occupe={occupe} onAction={agir} />
+          <MenuImpressionsAchat pieceId={d.id} charger={getImpressionsDecompte} imprimerPdf={impressionDecomptePdf} />
+        </>
+      }
       entete={
         <>
           <span className="text-body text-muted-foreground">Décompte n° {d.numero ?? '—'} · {formatDate(d.dateDocument)}</span>
