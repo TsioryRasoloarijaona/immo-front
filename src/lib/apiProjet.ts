@@ -1,6 +1,7 @@
 // Endpoints de FEATURE-projet-lots-decomptes.md §2.1 : lots et décomptes (lecture). Hors périmètre = 404 comme un id inconnu.
 import { API_BASE_URL, fetchByteEndpointBlob, postMultipart, request, triggerBlobDownload, withPageable } from './api';
 import type { PageDto, Pageable, UUID } from '../types';
+import type { ImpressionDisponibleDto } from '../types/achat';
 import type {
   AlignementPrevisionsDto,
   AlignementPrevisionsRequest,
@@ -250,6 +251,19 @@ export function listDecomptes(filtres: FiltresDecomptes = {}, pageable?: Pageabl
 
 export function getDecompte(id: UUID): Promise<DecompteDetailDto> {
   return request('GET', `${DECOMPTES}/${id}`);
+}
+
+/** FEATURE-imp3 R1 : 200 [] sans droit d'impression ; 404 comme la fiche. */
+export function getImpressionsDecompte(id: UUID): Promise<ImpressionDisponibleDto[]> {
+  return request('GET', `${DECOMPTES}/${id}/impressions`);
+}
+
+/** FEATURE-imp3 R2 : 404 décompte, puis 404 code non proposé, puis 403 droit d'impression. */
+export function impressionDecomptePdf(id: UUID, code: string): Promise<Blob> {
+  return fetchByteEndpointBlob(
+    `${API_BASE_URL}${DECOMPTES}/${encodeURIComponent(id)}/impressions/${encodeURIComponent(code)}.pdf`,
+    'application/pdf',
+  );
 }
 
 // FEATURE-decomptes-parite.md : totaux, export, écritures (403 droit OMRAN manquant, 409 verrouillé).
