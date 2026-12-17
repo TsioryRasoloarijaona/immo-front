@@ -39,6 +39,20 @@ export function getImpressionsAchat(id: UUID): Promise<ImpressionDisponibleDto[]
   return request('GET', `${DOCUMENTS}/${id}/impressions`);
 }
 
+const DEMANDES_ACHAT = '/api/achat/demandes-achat';
+
+/** FEATURE-imp5b : 200 [] sans droit ; 404 demande invisible. */
+export function getImpressionsDemandeAchat(id: UUID): Promise<ImpressionDisponibleDto[]> {
+  return request('GET', `${DEMANDES_ACHAT}/${id}/impressions`);
+}
+
+export function impressionDemandeAchatPdf(id: UUID, code: string): Promise<Blob> {
+  return fetchByteEndpointBlob(
+    `${API_BASE_URL}${DEMANDES_ACHAT}/${encodeURIComponent(id)}/impressions/${encodeURIComponent(code)}.pdf`,
+    'application/pdf',
+  );
+}
+
 /** FEATURE-imp1 R2 : 404 pièce ou code non proposé, 403 droit d'impression absent. */
 export function impressionAchatPdf(id: UUID, code: string): Promise<Blob> {
   return fetchByteEndpointBlob(

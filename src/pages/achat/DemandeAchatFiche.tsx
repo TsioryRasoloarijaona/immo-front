@@ -5,7 +5,8 @@ import RubanFiche from '../../components/fiche/RubanFiche';
 import { ErrorState, LoadingState } from '../../components/ui';
 import { Button } from '../../components/ui/button';
 import { ApiError } from '../../lib/api';
-import { getReferentielsAchat } from '../../lib/apiAchat';
+import MenuImpressionsAchat from '../../components/achat/MenuImpressionsAchat';
+import { getImpressionsDemandeAchat, getReferentielsAchat, impressionDemandeAchatPdf } from '../../lib/apiAchat';
 import {
   creerDemandeAchat, getDemandeAchat, getTransitionsDemandeAchat, modifierDemandeAchat, renouvelerDemandeAchat, supprimerDemandeAchat,
 } from '../../lib/apiDemandesAchat';
@@ -127,6 +128,7 @@ function FenetreDemande({ id, initiale, voisins, onFermer, onNaviguer }: Props &
   return (
     <FenetreFiche nature={NATURE} titre={fiche?.code || 'Nouvelle demande d\'achat'} voisins={voisins} onFermer={onFermer}>
       <RubanFiche enregistrer={{ onClick: () => void enregistrer(), disabled: verrou }} propres={propres}
+        enSuite={fiche && <MenuImpressionsAchat pieceId={fiche.id} charger={getImpressionsDemandeAchat} imprimerPdf={impressionDemandeAchatPdf} />}
         supprimer={fiche && !verrou ? { onClick: () => void supprimer() } : undefined} />
       {message && <p role="alert" className="shrink-0 px-4 pt-2 text-label text-destructive">{message}</p>}
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
