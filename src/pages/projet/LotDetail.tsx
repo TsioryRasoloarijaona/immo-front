@@ -33,6 +33,8 @@ import { OngletBordereau, OngletDecomptes, OngletFactures, OngletReglements } fr
 
 const MESSAGE_LECTURE_SEULE = 'Ce lot est en lecture seule dans son statut actuel.';
 const REPLI_ENREGISTREMENT = "L'enregistrement a échoué.";
+// Défilement propre aux grilles du bas : sans lui, une grille large élargit toute la page.
+const CADRE_GRILLE = 'max-h-[60vh] min-w-0 overflow-auto rounded-xl border border-border bg-card';
 
 function messageErreur(err: unknown, repli: string): string {
   return err instanceof Error ? err.message : repli;
@@ -136,10 +138,10 @@ function FicheLot({ lotInitial }: Readonly<{ lotInitial: LotDetailDto }>) {
             <TabsTrigger value="reglements">Règlements</TabsTrigger>
             <TabsTrigger value="bordereau">Bordereau</TabsTrigger>
           </TabsList>
-          <TabsContent value="decomptes"><OngletDecomptes lotId={lot.id} /></TabsContent>
-          <TabsContent value="factures"><OngletFactures lotId={lot.id} /></TabsContent>
-          <TabsContent value="reglements"><OngletReglements lotId={lot.id} /></TabsContent>
-          <TabsContent value="bordereau"><OngletBordereau lotId={lot.id} /></TabsContent>
+          <TabsContent value="decomptes" className={CADRE_GRILLE}><OngletDecomptes lotId={lot.id} /></TabsContent>
+          <TabsContent value="factures" className={CADRE_GRILLE}><OngletFactures lotId={lot.id} /></TabsContent>
+          <TabsContent value="reglements" className={CADRE_GRILLE}><OngletReglements lotId={lot.id} /></TabsContent>
+          <TabsContent value="bordereau" className={CADRE_GRILLE}><OngletBordereau lotId={lot.id} /></TabsContent>
         </Tabs>
       </div>
       {sousFenetre && <ModaleSousFenetreLot sousFenetre={sousFenetre} lotId={lot.id} description={lot.description} onFermer={() => setSousFenetre(null)} />}
