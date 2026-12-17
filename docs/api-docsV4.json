@@ -62412,6 +62412,10 @@
             "type": "number",
             "description": "Total TTC après remise, calculé sur les lignes."
           },
+          "totalTVA": {
+            "type": "number",
+            "description": "Total TVA après remise, calculé sur les lignes."
+          },
           "selectionnee": {
             "type": "boolean",
             "description": "Offre retenue (IsSelected)."

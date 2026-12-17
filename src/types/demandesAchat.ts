@@ -97,6 +97,7 @@ export interface OffreDemandeAchat {
   date: string | null;
   totalHT: number | null;
   totalTTC: number | null;
+  totalTVA: number | null;
   selectionnee: boolean;
   ecartee: boolean;
   lignes: LigneOffreDemandeAchat[];
