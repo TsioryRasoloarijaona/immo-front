@@ -342,6 +342,10 @@ export interface RetenueGarantieDto {
   gestionnaireCompteProrata: boolean;
   aRembourser: number | null;
   remboursement: number | null;
+  /** RG retenue sur les factures seules (InvoiceTotalWarrantyAmount). */
+  retenueFactures: number | null;
+  /** RG retenue sur les avenants facturés (ClausesInvoicedWarrantyAmount). */
+  retenueAvenantsFactures: number | null;
 }
 
 export interface PartRetenueDto {

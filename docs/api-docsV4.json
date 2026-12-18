@@ -84264,6 +84264,14 @@
           "remboursement": {
             "type": "number",
             "description": "Compte prorata remboursé (factures du projet)."
+          },
+          "retenueFactures": {
+            "type": "number",
+            "description": "Retenue effective sur les factures seules (InvoiceTotalWarrantyAmount)."
+          },
+          "retenueAvenantsFactures": {
+            "type": "number",
+            "description": "Retenue effective sur les avenants facturés (ClausesInvoicedWarrantyAmount)."
           }
         }
       },

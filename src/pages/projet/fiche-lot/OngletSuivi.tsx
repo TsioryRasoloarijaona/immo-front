@@ -65,8 +65,8 @@ function RetenueGarantie({ r }: Readonly<{ r: RetenueGarantieDto }>) {
         {montant('Estimation de base', r.estBase)}
         {montant('Confidentielle', r.confidentielle)}
         {montant('Marché ajusté', r.marcheAjuste)}
-        {montant('Avenants', r.avenants)}
-        {montant('Factures', r.factures)}
+        {montant('Avenants', r.retenueAvenantsFactures)}
+        {montant('Factures', r.retenueFactures)}
         {montant('Retenue', r.retenue)}
         {montant('Validée', r.validee)}
         {montant('Restituée', r.restituee)}
