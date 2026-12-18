@@ -266,6 +266,19 @@ export function impressionDecomptePdf(id: UUID, code: string): Promise<Blob> {
   );
 }
 
+/** FEATURE-imp6 6a : comparatif et état des paiements ; 200 [] sans droit, lot multi-fournisseurs inclus. */
+export function getImpressionsLot(id: UUID): Promise<ImpressionDisponibleDto[]> {
+  return request('GET', `${LOTS}/${id}/impressions`);
+}
+
+/** FEATURE-imp6 6a : 404 lot, puis 404 code non proposé, puis 403 droit d'impression. */
+export function impressionLotPdf(id: UUID, code: string): Promise<Blob> {
+  return fetchByteEndpointBlob(
+    `${API_BASE_URL}${LOTS}/${encodeURIComponent(id)}/impressions/${encodeURIComponent(code)}.pdf`,
+    'application/pdf',
+  );
+}
+
 // FEATURE-decomptes-parite.md : totaux, export, écritures (403 droit OMRAN manquant, 409 verrouillé).
 export function getTotauxDecomptes(filtres: FiltresDecomptes = {}): Promise<TotauxDecomptesDto> {
   return request('GET', `${DECOMPTES}/totaux`, { query: { ...filtres } });

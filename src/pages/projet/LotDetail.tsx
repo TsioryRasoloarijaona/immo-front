@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ListTodo } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
+import MenuImpressionsAchat from '../../components/achat/MenuImpressionsAchat';
 import BarreIcones from '../../components/BarreIcones';
 import PageShell from '../../components/PageShell';
 import PlanificationProjet from '../../components/projet/planification/PlanificationProjet';
@@ -11,7 +12,7 @@ import BarreSousFenetresLot from '../../components/projet/sousfenetres/BarreSous
 import ModaleSousFenetreLot from '../../components/projet/sousfenetres/ModaleSousFenetreLot';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { ApiError } from '../../lib/api';
-import { copierLot, getLot, modifierLot } from '../../lib/apiProjet';
+import { copierLot, getImpressionsLot, getLot, impressionLotPdf, modifierLot } from '../../lib/apiProjet';
 import { MESSAGE_SANS_DROIT } from '../../lib/genresLot';
 import { useChampsLot } from '../../lib/saisieLot';
 import type { SousFenetre } from '../../lib/sousFenetresLot';
@@ -101,6 +102,7 @@ function FicheLot({ lotInitial }: Readonly<{ lotInitial: LotDetailDto }>) {
       <div className="flex flex-col gap-3 p-4 md:px-7">
         <div className="flex items-center gap-1">
           <BarreSousFenetresLot onOuvrir={setSousFenetre} />
+          <MenuImpressionsAchat pieceId={lot.id} charger={getImpressionsLot} imprimerPdf={impressionLotPdf} />
           {lot.projetId && (
             <BarreIcones className="flex items-center gap-1">
               <Button type="button" variant="ghost" size="sm" onClick={() => setTachesOuvertes(true)}><ListTodo /> Tâches</Button>
