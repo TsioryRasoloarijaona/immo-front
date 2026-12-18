@@ -70263,6 +70263,10 @@
             "type": "number",
             "description": "Avancement décompté, fraction 0–1 : (décomptes HT − dépassements) / bordereau HT."
           },
+          "avancementSurQuantites": {
+            "type": "boolean",
+            "description": "Avancement basé sur les quantités (AchievmentBasedOnQuantity) ; case « Saisie des décomptes… » de la fiche imprimée."
+          },
           "peutAjouterDia": {
             "type": "boolean",
             "description": "Statut du lot ouvrant l'ajout d'une DIA (BoolField005) ; droit et autres DIA contrôlés au POST."
