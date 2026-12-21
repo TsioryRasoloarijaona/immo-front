@@ -84079,6 +84079,10 @@
             "type": "number",
             "description": "Retenue sur l'Est. confidentielle."
           },
+          "assuranceEstimee": {
+            "type": "number",
+            "description": "Quote-part saisie, sinon avenants + taux × (marché, dépassements, extras facturés) ; null : prorata."
+          },
           "marcheAjuste": {
             "type": "number",
             "description": "Retenue sur le marché ajusté."
