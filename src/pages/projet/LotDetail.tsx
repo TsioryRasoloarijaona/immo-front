@@ -183,5 +183,5 @@ function FicheLot({ lotInitial }: Readonly<{ lotInitial: LotDetailDto }>) {
 export default function LotDetail() {
   const { id = '' } = useParams();
   const etat = useFiche(() => getLot(id), id);
-  return <EtatFiche key={id} etat={etat}>{(l) => <FicheLot lotInitial={l} />}</EtatFiche>;
+  return <EtatFiche key={id} etat={etat}>{(l) => <FicheLot key={l.id} lotInitial={l} />}</EtatFiche>;
 }
