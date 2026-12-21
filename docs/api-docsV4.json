@@ -57171,7 +57171,7 @@
           },
           "montantHT": {
             "type": "number",
-            "description": "Quantité × prix unitaire HT."
+            "description": "PU HT × (1 + FODEC) × quantité, arrondi à 2 décimales (même calcul que montantTTC, avant TVA)."
           },
           "montantTTC": {
             "type": "number",
