@@ -11,7 +11,7 @@ import BoiteStatutsLots from '../../components/projet/BoiteStatutsLots';
 import ModaleCreationLot from '../../components/projet/ModaleCreationLot';
 import ModaleTransitionLot from '../../components/projet/ModaleTransitionLot';
 import { ApiError, DEFAULT_PAGE_SIZE } from '../../lib/api';
-import { copierLot, EXPORT_LOTS, getTotauxLots, listLots, supprimerLot } from '../../lib/apiProjet';
+import { EXPORT_LOTS, getLot, getTotauxLots, listLots, supprimerLot } from '../../lib/apiProjet';
 import { useColonnesVisibles } from '../../lib/colonnes';
 import { useConfirm } from '../../lib/confirmContext';
 import { formatNumber, pluriel } from '../../lib/format';
@@ -20,7 +20,7 @@ import { cleFiltresFermes, useBooleenMemorise } from '../../lib/outilsListe';
 import { puceSelection, puceUnique } from '../../lib/pucesFiltres';
 import { refetchAllApis, useApi, useDebouncedValue } from '../../lib/useApi';
 import { useExportListe } from '../../lib/useExportListe';
-import type { FiltresLots, GenreLot } from '../../types/projet';
+import type { FiltresLots, GenreLot, LotDetailDto } from '../../types/projet';
 import { CorpsListe } from './commun';
 import { CATALOGUE_LOTS, DISPOSITION_LOTS, grilleLots, totauxBandeLots } from './colonnesLots';
 import { fournisseursItems, libelleReferentiel, useReferentielsProjet } from './hooks';
@@ -43,6 +43,7 @@ export default function LotsList() {
   const [message, setMessage] = useState<string | null>(null);
   const [refus, setRefus] = useState<ReadonlySet<DroitLot>>(new Set());
   const [creation, setCreation] = useState<GenreLot | null>(null);
+  const [copie, setCopie] = useState<LotDetailDto | null>(null);
   const [transition, setTransition] = useState(false);
   const colonnes = useColonnesVisibles('projet-lots', CATALOGUE_LOTS, DISPOSITION_LOTS);
   const grille = useMemo(() => grilleLots(colonnes.colonnes), [colonnes.colonnes]);
@@ -131,7 +132,7 @@ export default function LotsList() {
     if (!ligne) return;
     setMessage(null);
     try {
-      lotCree((await copierLot(ligne.id)).id);
+      setCopie(await getLot(ligne.id));
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) setMessage(MESSAGE_SANS_DROIT);
       else setMessage(err instanceof Error ? err.message : 'La copie a échoué.');
@@ -140,6 +141,7 @@ export default function LotsList() {
 
   function lotCree(id: string) {
     setCreation(null);
+    setCopie(null);
     void navigate(`/projet/lots/${id}`);
   }
 
@@ -203,6 +205,19 @@ export default function LotsList() {
           onAnnuler={() => setCreation(null)}
           onCree={(lot) => lotCree(lot.id)}
           onSansDroit={() => sansDroit(droitCreation(creation))}
+        />
+      )}
+      {copie && (
+        <ModaleCreationLot
+          source={copie}
+          referentiels={ref ?? null}
+          projetsVisibles={[]}
+          onAnnuler={() => setCopie(null)}
+          onCree={(lot) => lotCree(lot.id)}
+          onSansDroit={() => {
+            setCopie(null);
+            setMessage(MESSAGE_SANS_DROIT);
+          }}
         />
       )}
       {transition && ligne && (

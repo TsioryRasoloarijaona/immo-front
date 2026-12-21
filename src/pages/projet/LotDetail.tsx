@@ -7,12 +7,13 @@ import PageShell from '../../components/PageShell';
 import PlanificationProjet from '../../components/projet/planification/PlanificationProjet';
 import { Button } from '../../components/ui/button';
 import BarreFicheLot from '../../components/projet/BarreFicheLot';
+import ModaleCreationLot from '../../components/projet/ModaleCreationLot';
 import ModaleTransitionLot from '../../components/projet/ModaleTransitionLot';
 import BarreSousFenetresLot from '../../components/projet/sousfenetres/BarreSousFenetresLot';
 import ModaleSousFenetreLot from '../../components/projet/sousfenetres/ModaleSousFenetreLot';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { ApiError } from '../../lib/api';
-import { copierLot, getImpressionsLot, getLot, impressionLotPdf, modifierLot } from '../../lib/apiProjet';
+import { getImpressionsLot, getLot, impressionLotPdf, modifierLot } from '../../lib/apiProjet';
 import { MESSAGE_SANS_DROIT } from '../../lib/genresLot';
 import { useChampsLot } from '../../lib/saisieLot';
 import type { SousFenetre } from '../../lib/sousFenetresLot';
@@ -50,6 +51,7 @@ function FicheLot({ lotInitial }: Readonly<{ lotInitial: LotDetailDto }>) {
   const [lectureSeule, setLectureSeule] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [transition, setTransition] = useState(false);
+  const [copie, setCopie] = useState(false);
   const [sousFenetre, setSousFenetre] = useState<SousFenetre | null>(null);
   const [suiviDemande, setSuiviDemande] = useState(false);
   const [tachesOuvertes, setTachesOuvertes] = useState(false);
@@ -80,7 +82,6 @@ function FicheLot({ lotInitial }: Readonly<{ lotInitial: LotDetailDto }>) {
 
   const recharger = () => lancer(getLot(lot.id), 'Le rechargement a échoué.', adopter);
   const enregistrer = () => lancer(modifierLot(lot.id, corps), REPLI_ENREGISTREMENT, adopter);
-  const copier = () => lancer(copierLot(lot.id), 'La copie a échoué.', (copie) => void navigate(`/projet/lots/${copie.id}`));
   const onglet = { champs, maj, lectureSeule };
 
   return (
@@ -94,7 +95,7 @@ function FicheLot({ lotInitial }: Readonly<{ lotInitial: LotDetailDto }>) {
         lectureSeule={lectureSeule}
         onEnregistrer={enregistrer}
         onAnnuler={recharger}
-        onCopier={copier}
+        onCopier={() => setCopie(true)}
         onRafraichir={recharger}
         onTransition={() => setTransition(true)}
       />
@@ -147,6 +148,19 @@ function FicheLot({ lotInitial }: Readonly<{ lotInitial: LotDetailDto }>) {
         </Tabs>
       </div>
       {sousFenetre && <ModaleSousFenetreLot sousFenetre={sousFenetre} lotId={lot.id} description={lot.description} onFermer={() => setSousFenetre(null)} />}
+      {copie && (
+        <ModaleCreationLot
+          source={lot}
+          referentiels={referentiels.data ?? null}
+          projetsVisibles={[]}
+          onAnnuler={() => setCopie(false)}
+          onCree={(nouveau) => void navigate(`/projet/lots/${nouveau.id}`)}
+          onSansDroit={() => {
+            setCopie(false);
+            setMessage(MESSAGE_SANS_DROIT);
+          }}
+        />
+      )}
       {transition && (
         <ModaleTransitionLot
           lot={lot}
