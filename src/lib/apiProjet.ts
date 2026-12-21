@@ -32,6 +32,7 @@ import type {
   PrevisionsSaisieLotDto,
   PrevisionsSaisieRequest,
   RemboursementsLotDto,
+  CopierLotRequest,
   CreerLotRequest,
   DecompteDetailDto,
   DemandeAchatLotDto,
@@ -98,8 +99,8 @@ export function modifierLot(id: UUID, corps: Partial<ModifierLotRequest>): Promi
   return request('PATCH', `${LOTS}/${id}`, { body: corps });
 }
 
-export function copierLot(id: UUID): Promise<LotDetailDto> {
-  return request('POST', `${LOTS}/${id}/copie`);
+export function copierLot(id: UUID, corps?: CopierLotRequest): Promise<LotDetailDto> {
+  return request('POST', `${LOTS}/${id}/copie`, { body: corps });
 }
 
 export function getDemandesAchatLot(id: UUID): Promise<DemandeAchatLotDto[]> {

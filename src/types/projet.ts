@@ -69,6 +69,14 @@ export interface CreerLotRequest {
   deviseId?: UUID | null;
 }
 
+/** Corps facultatif de `POST /api/projet/lots/{id}/copie` : champ absent ou null = valeur par défaut de la copie. */
+export interface CopierLotRequest {
+  description?: string | null;
+  categorieId?: UUID | null;
+  typeId?: UUID | null;
+  fournisseurId?: UUID | null;
+}
+
 export interface TransitionLotDto {
   id: UUID;
   libelle: string | null;

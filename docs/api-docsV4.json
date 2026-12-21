@@ -13080,6 +13080,15 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopierLotRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Copie créée ; en-tête Location = sa fiche.",
@@ -13090,6 +13099,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Désignation vide ou trop longue, catégorie, type ou fournisseur inconnu ; rien n'est écrit."
           },
           "403": {
             "description": "Droit de création du genre du lot absent (aucun des deux : avant le 404)."
@@ -55986,7 +55998,7 @@
           },
           "totalHT": {
             "type": "number",
-            "description": "Quantité × prix unitaire HT."
+            "description": "Quantité × prix unitaire HT × (1 + FODEC)."
           },
           "totalTTC": {
             "type": "number",
@@ -56027,15 +56039,15 @@
         "properties": {
           "totalHT": {
             "type": "number",
-            "description": "Σ quantité × prix unitaire HT."
+            "description": "Σ des totaux HT de ligne (quantité × PU HT × (1 + FODEC))."
           },
           "totalTVA": {
             "type": "number",
-            "description": "Σ quantité × prix unitaire HT × taux de TVA."
+            "description": "Σ total HT de ligne × taux de TVA."
           },
           "totalTTC": {
             "type": "number",
-            "description": "Σ quantité × prix unitaire TTC."
+            "description": "Total HT + total TVA."
           },
           "nbLignes": {
             "type": "integer",
@@ -70578,6 +70590,32 @@
           "description": {
             "type": "string",
             "description": "Description de la demande, obligatoire."
+          }
+        }
+      },
+      "CopierLotRequest": {
+        "type": "object",
+        "description": "Valeurs de la copie d'un lot, toutes facultatives ; un champ absent ou null garde la valeur par défaut.",
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Désignation de la copie, non vide ; par défaut « <désignation source> (Copie) ».",
+            "maxLength": 255
+          },
+          "categorieId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Catégorie (StlCategory.PKey) ; par défaut celle du lot source."
+          },
+          "typeId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Type de lot (PrjMarketType.PKey) ; par défaut celui du lot source."
+          },
+          "fournisseurId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Fournisseur (CfgTier.PKey) ; par défaut vidé, sauf lot multi-fournisseur."
           }
         }
       },
