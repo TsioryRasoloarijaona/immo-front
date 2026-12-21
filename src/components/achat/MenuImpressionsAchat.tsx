@@ -35,9 +35,9 @@ export default function MenuImpressionsAchat({ pieceId, charger, imprimerPdf }: 
       >
         <Printer aria-hidden className="size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
+      <DropdownMenuContent align="start" className="min-w-56">
         {data?.map((i) => (
-          <DropdownMenuItem key={i.code} onClick={() => void imprimer(i.code)}>
+          <DropdownMenuItem key={i.code} className="whitespace-nowrap" onClick={() => void imprimer(i.code)}>
             {i.libelle}
           </DropdownMenuItem>
         ))}
