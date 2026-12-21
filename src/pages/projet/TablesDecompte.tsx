@@ -316,7 +316,7 @@ export function TablesDecompte({
           onAjouterBdp={() => setBdp(true)}
           onSupprimer={(ids) => onExtras(extras.filter((e) => !ids.has(e.id)))}
         />
-        {bdp && <DialogueLigneBordereauExtra lotId={lotId} onChoisir={(choisies) => onExtras([...extras, ...choisies.map(extraDepuisBordereau)])} onFermer={() => setBdp(false)} />}
+        {bdp && <DialogueLigneBordereauExtra lotId={lotId} onChoisir={(ligne) => onExtras([...extras, extraDepuisBordereau(ligne)])} onFermer={() => setBdp(false)} />}
       </TabsContent>
       <TabsContent value="retenues">
         <OngletEditable
