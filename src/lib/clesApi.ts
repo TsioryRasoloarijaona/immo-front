@@ -16,6 +16,16 @@ export const PORTEES_CLE_API: { code: PorteeCleApi; libelle: string; description
     libelle: 'Référentiels — lire',
     description: 'Lire les référentiels (tranches, origines, étapes…) pour trouver les ids à envoyer.',
   },
+  {
+    code: 'DECOMPTES_LIRE',
+    libelle: 'Décomptes — lire',
+    description: 'Lire et contrôler les décomptes et leurs lots, sur les projets habilités du compte.',
+  },
+  {
+    code: 'DECOMPTES_ECRIRE',
+    libelle: 'Décomptes — écrire',
+    description: 'Créer, modifier et recalculer un décompte. Ne permet ni de supprimer, ni de facturer.',
+  },
 ];
 
 export const PORTEES_N8N: PorteeCleApi[] = ['PRE_PROSPECTIONS_ECRIRE', 'REFERENTIELS_LIRE'];
