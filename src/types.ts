@@ -3698,7 +3698,12 @@ export interface SynchronisationResultatDto {
 
 
 /** Route hors portée : 403 `HORS_PORTEE`. */
-export type PorteeCleApi = 'PRE_PROSPECTIONS_ECRIRE' | 'PRE_PROSPECTIONS_LIRE' | 'REFERENTIELS_LIRE';
+export type PorteeCleApi =
+  | 'PRE_PROSPECTIONS_ECRIRE'
+  | 'PRE_PROSPECTIONS_LIRE'
+  | 'REFERENTIELS_LIRE'
+  | 'DECOMPTES_LIRE'
+  | 'DECOMPTES_ECRIRE';
 
 /** Le secret n'est jamais renvoyé ici, seulement `clePrefixe`. */
 export interface CleApiDto {
