@@ -1,5 +1,5 @@
 // Miroir des DTO de FEATURE-projet-lots-decomptes.md (module Projet : lots et décomptes), noms du fil exacts.
-import type { UUID } from '../types';
+import type { PageDto, UUID } from '../types';
 
 export interface ElementReferentielProjetDto {
   id: UUID;
@@ -1180,6 +1180,62 @@ export interface FiltresDecomptes {
   search?: string;
   /** Société (« Entité ») du projet du lot. */
   societeId?: UUID;
+}
+
+// FEATURE-anomalies-decomptes.md : `A_VERIFIER` = point à examiner, pas une erreur prouvée.
+export type GraviteAnomalie = 'ERREUR' | 'A_VERIFIER';
+
+export type CodeAnomalie =
+  | 'QUANTITE_ANTERIEURE'
+  | 'QUANTITE_PERIODE'
+  | 'MONTANT'
+  | 'LIGNE_BORDEREAU'
+  | 'ORDRE'
+  | 'FACTURE_DIFFERENTE'
+  | 'TROP_REGLE'
+  | 'DEPASSEMENT_MARCHE'
+  | 'QUANTITE_NEGATIVE'
+  | 'PRIX_DIFFERENT'
+  | 'RG_CUMULEE'
+  | 'RETENUE_MANUELLE'
+  | 'NET_NEGATIF'
+  | 'NET_SANS_DETAIL'
+  | 'DECOMPTE_VIDE'
+  | 'REGULARISATION'
+  | 'NON_FACTURE'
+  | 'TVA_INHABITUELLE'
+  | 'EXTRA_REPETE';
+
+/** Champs sans objet pour le code = null. */
+export interface AnomalieDto {
+  code: CodeAnomalie;
+  gravite: GraviteAnomalie;
+  libelle: string;
+  ligneId: UUID | null;
+  ligneDesignation: string | null;
+  attendu: number | null;
+  enregistre: number | null;
+  ecart: number | null;
+  impactHT: number | null;
+}
+
+/** `GET /decomptes/{id}/controles` ; `anomalies` vide = rien à signaler, ERREUR d'abord. */
+export interface ControleDecompteDto {
+  decompteId: UUID;
+  code: string | null;
+  lotCode: string | null;
+  projetCode: string | null;
+  fournisseurNom: string | null;
+  factureCode: string | null;
+  verrouille: boolean;
+  anomalies: AnomalieDto[];
+}
+
+/** `GET /decomptes/controles` : `page` ne contient que les décomptes ayant au moins une anomalie. */
+export interface ControlesDecomptesDto {
+  controles: number;
+  parCode: Partial<Record<CodeAnomalie, number>>;
+  page: PageDto<ControleDecompteDto>;
 }
 
 // FEATURE-lot-previsions-reel.md : alignement sur le réel (A2-A6) et modèles de simulation (M1-M7).

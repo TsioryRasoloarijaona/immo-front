@@ -1,6 +1,9 @@
 import type { ColonneGrille } from '../../components/DataGrid';
+import PastilleAnomalies from '../../components/projet/AnomaliesDecompte';
+import type { EtatAnomalies } from '../../lib/anomaliesDecompte';
 import { formatCurrency, formatPercentValue } from '../../lib/format';
 import type { TotauxServeurGrille } from '../../lib/totauxServeur';
+import type { UUID } from '../../types';
 import type { DecompteListItemDto, TotauxDecomptesDto } from '../../types/projet';
 import { BadgeStatut } from './commun';
 
@@ -51,6 +54,19 @@ export const COLONNES_DECOMPTES: ColonneGrille<DecompteListItemDto>[] = [
       ) : null,
   },
 ];
+
+/** Colonne « Anomalies » insérée après « Code » ; pas dans `COLONNES_DECOMPTES`, partagé avec la fiche lot. */
+export function colonnesAvecAnomalies(anomaliesDe: (id: UUID) => EtatAnomalies): ColonneGrille<DecompteListItemDto>[] {
+  const apresCode = COLONNES_DECOMPTES.findIndex((c) => c.nom === 'code') + 1;
+  return COLONNES_DECOMPTES.toSpliced(apresCode, 0, {
+    nom: 'anomalies',
+    libelle: 'Anomalies',
+    type: 'NOMBRE',
+    largeur: 7,
+    valeur: (d) => anomaliesDe(d.id).anomalies.length || null,
+    rendu: (d) => <PastilleAnomalies etat={anomaliesDe(d.id)} />,
+  });
+}
 
 const COLONNES_TOTALISEES = COLONNES_DECOMPTES.filter((c) => c.type === 'MONTANT' && c.nom !== 'ecartNetAPayer').map((c) => c.nom);
 

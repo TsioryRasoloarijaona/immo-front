@@ -13287,6 +13287,77 @@
         }
       }
     },
+    "/api/projet/decomptes/{id}/simulation": {
+      "post": {
+        "tags": [
+          "Projet"
+        ],
+        "summary": "Simuler l'enregistrement ou une action d'un décompte (avant, après, anomalies)",
+        "description": "Mêmes règles et mêmes refus que l'enregistrement ou l'action ; rien n'est écrit.",
+        "operationId": "simuler",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identifiant du décompte (PrjWorkingOut.PKey).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "Action à simuler à la place de l'enregistrement ; le corps est alors ignoré.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Action d'un décompte à simuler : recalcul depuis le lot, cumuls rechargés, ou décompte final.",
+              "enum": [
+                "RECALCUL",
+                "CUMULS",
+                "DERNIER"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnregistrerDecompteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Aperçu calculé, décompte inchangé.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationDecompteDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Date antérieure au précédent / à l'ordre de service, ou extra / retenue invalide."
+          },
+          "403": {
+            "description": "Droit OMRAN (AdmRight) manquant pour cette action."
+          },
+          "404": {
+            "description": "Décompte ou lot introuvable : id inconnu ou projet non habilité."
+          },
+          "409": {
+            "description": "Décompte facturé ou qui n'est pas le dernier de son lot."
+          }
+        }
+      }
+    },
     "/api/projet/decomptes/{id}/recalcul": {
       "post": {
         "tags": [
@@ -38493,6 +38564,43 @@
         }
       }
     },
+    "/api/projet/decomptes/{id}/controles": {
+      "get": {
+        "tags": [
+          "Projet"
+        ],
+        "summary": "Contrôles d'un décompte : anomalies relevées sur ses valeurs enregistrées",
+        "description": "Relit le décompte et tout son lot (décomptes de numéro inférieur, bordereau, factures, avances) et recalcule ses montants avec le même calcul que l'enregistrement, sans rien écrire. Anomalies triées ERREUR d'abord. Codes ERREUR : QUANTITE_ANTERIEURE, QUANTITE_PERIODE, MONTANT (tolérance 0,05), LIGNE_BORDEREAU, ORDRE, FACTURE_DIFFERENTE, TROP_REGLE ; codes A_VERIFIER : DEPASSEMENT_MARCHE, QUANTITE_NEGATIVE, PRIX_DIFFERENT, RG_CUMULEE, RETENUE_MANUELLE, NET_NEGATIF, NET_SANS_DETAIL, DECOMPTE_VIDE, REGULARISATION, NON_FACTURE, TVA_INHABITUELLE, EXTRA_REPETE. 404 dans les mêmes cas que la fiche `GET /api/projet/decomptes/{id}`. Voir `instructions/FEATURE-mcp-decomptes.md`.",
+        "operationId": "controle",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Identifiant du décompte (PrjWorkingOut.PKey).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contrôles du décompte ; liste d'anomalies vide = rien à signaler.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControleDecompteDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Décompte introuvable : id inconnu ou lot hors périmètre."
+          }
+        }
+      }
+    },
     "/api/projet/decomptes/totaux": {
       "get": {
         "tags": [
@@ -38744,6 +38852,195 @@
           },
           "400": {
             "description": "Filtre mal formé ou format autre que xlsx."
+          }
+        }
+      }
+    },
+    "/api/projet/decomptes/controles": {
+      "get": {
+        "tags": [
+          "Projet"
+        ],
+        "summary": "Contrôles des décomptes de la liste : mêmes filtres, décomptes en anomalie paginés",
+        "description": "Mêmes filtres et même périmètre que la liste `GET /api/projet/decomptes`. `controles` compte les décomptes retenus par ces filtres ; `gravite` et `codes` ne gardent ensuite que les anomalies voulues, et seuls les décomptes qui en gardent au moins une sont paginés (date puis code décroissants). `parCode` compte, par code, les décomptes qui le portent après ce filtre. Les contrôles d'un décompte tiennent compte de tous les décomptes de son lot, même hors filtres.",
+        "operationId": "controles",
+        "parameters": [
+          {
+            "name": "projetIds",
+            "in": "query",
+            "description": "Projet(s) (PrjProject.PKey), répétable ; restreint au périmètre, absent = tous les projets visibles.",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "lotId",
+            "in": "query",
+            "description": "Lot (PrjMarket.PKey).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "fournisseurId",
+            "in": "query",
+            "description": "Fournisseur du décompte (CfgTier.PKey).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "du",
+            "in": "query",
+            "description": "Date du décompte (DocDate) minimale, incluse.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-01-01"
+          },
+          {
+            "name": "au",
+            "in": "query",
+            "description": "Date du décompte (DocDate) maximale, incluse.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-12-31"
+          },
+          {
+            "name": "statutFactureId",
+            "in": "query",
+            "description": "Statut de la facture du décompte (BuyDocumentStatus.PKey).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sansFacture",
+            "in": "query",
+            "description": "true = seulement les décomptes sans facture ; absent ou false = tous.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Sous-chaîne sur le code du décompte, le code ou la désignation du lot, le fournisseur.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "societeId",
+            "in": "query",
+            "description": "Société (« Entité » d'OMRAN) du projet du lot (PrjProject.CfgCompanyId).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "gravite",
+            "in": "query",
+            "description": "Ne garder que les anomalies de cette gravité.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ERREUR",
+                "A_VERIFIER"
+              ]
+            }
+          },
+          {
+            "name": "codes",
+            "in": "query",
+            "description": "Ne garder que les anomalies de ces codes (répétable).",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "QUANTITE_ANTERIEURE",
+                  "QUANTITE_PERIODE",
+                  "MONTANT",
+                  "LIGNE_BORDEREAU",
+                  "ORDRE",
+                  "FACTURE_DIFFERENTE",
+                  "TROP_REGLE",
+                  "DEPASSEMENT_MARCHE",
+                  "QUANTITE_NEGATIVE",
+                  "PRIX_DIFFERENT",
+                  "RG_CUMULEE",
+                  "RETENUE_MANUELLE",
+                  "NET_NEGATIF",
+                  "NET_SANS_DETAIL",
+                  "DECOMPTE_VIDE",
+                  "REGULARISATION",
+                  "NON_FACTURE",
+                  "TVA_INHABITUELLE",
+                  "EXTRA_REPETE"
+                ]
+              },
+              "uniqueItems": true
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Numéro de page, à partir de 0.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Taille de page.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Comptage par code et page des décomptes en anomalie.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlesDecomptesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Filtre mal formé, gravite ou code inconnu, page < 0 ou size < 1."
           }
         }
       }
@@ -45284,7 +45581,7 @@
         ],
         "summary": "Simule les montants d'un désistement du dossier, sans rien écrire",
         "description": "Montants calculés à l'instant depuis le dossier, avec la remise par défaut (ancien client), sans rien écrire : sert à préremplir la création.",
-        "operationId": "simuler",
+        "operationId": "simuler_1",
         "parameters": [
           {
             "name": "id",
@@ -70619,6 +70916,102 @@
           }
         }
       },
+      "AnomalieDto": {
+        "type": "object",
+        "description": "Anomalie relevée sur un décompte ; les champs sans objet pour ce code sont null.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Code du contrôle en défaut.",
+            "enum": [
+              "QUANTITE_ANTERIEURE",
+              "QUANTITE_PERIODE",
+              "MONTANT",
+              "LIGNE_BORDEREAU",
+              "ORDRE",
+              "FACTURE_DIFFERENTE",
+              "TROP_REGLE",
+              "DEPASSEMENT_MARCHE",
+              "QUANTITE_NEGATIVE",
+              "PRIX_DIFFERENT",
+              "RG_CUMULEE",
+              "RETENUE_MANUELLE",
+              "NET_NEGATIF",
+              "NET_SANS_DETAIL",
+              "DECOMPTE_VIDE",
+              "REGULARISATION",
+              "NON_FACTURE",
+              "TVA_INHABITUELLE",
+              "EXTRA_REPETE"
+            ]
+          },
+          "gravite": {
+            "type": "string",
+            "description": "ERREUR = chiffre différent du recalcul ou des autres décomptes ; A_VERIFIER = signalement à examiner.",
+            "enum": [
+              "ERREUR",
+              "A_VERIFIER"
+            ]
+          },
+          "libelle": {
+            "type": "string",
+            "description": "Explication en français, lisible sans connaître le schéma."
+          },
+          "ligneId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Ligne ou travail supplémentaire concerné (PKey), null si l'anomalie porte sur le décompte."
+          },
+          "ligneDesignation": {
+            "type": "string",
+            "description": "Désignation de la ligne concernée, null si l'anomalie porte sur le décompte."
+          },
+          "attendu": {
+            "type": "number",
+            "description": "Valeur attendue (recalcul, cumul, bordereau…), null sans objet."
+          },
+          "enregistre": {
+            "type": "number",
+            "description": "Valeur enregistrée, null sans objet."
+          },
+          "ecart": {
+            "type": "number",
+            "description": "enregistre − attendu, null si l'un des deux manque."
+          },
+          "impactHT": {
+            "type": "number",
+            "description": "DEPASSEMENT_MARCHE seulement : min(quantité de la période, excédent) × PU HT ; null sinon."
+          }
+        }
+      },
+      "SimulationDecompteDto": {
+        "type": "object",
+        "description": "Aperçu d'un enregistrement ou d'une action de décompte : rien n'est écrit.",
+        "properties": {
+          "avant": {
+            "$ref": "#/components/schemas/DecompteDetailDto",
+            "description": "Fiche actuelle, lue sur la base source."
+          },
+          "apres": {
+            "$ref": "#/components/schemas/DecompteDetailDto",
+            "description": "Fiche que donnerait l'enregistrement du même corps, ou l'action demandée."
+          },
+          "anomaliesAvant": {
+            "type": "array",
+            "description": "Anomalies de l'état actuel, ERREUR d'abord.",
+            "items": {
+              "$ref": "#/components/schemas/AnomalieDto"
+            }
+          },
+          "anomalies": {
+            "type": "array",
+            "description": "Anomalies de l'état d'après, ERREUR d'abord ; liste vide = rien à signaler.",
+            "items": {
+              "$ref": "#/components/schemas/AnomalieDto"
+            }
+          }
+        }
+      },
       "FactureGenereeDto": {
         "type": "object",
         "description": "Pièce d'achat générée depuis un décompte : la facture fournisseur ou l'avoir.",
@@ -75358,7 +75751,7 @@
           },
           "portees": {
             "type": "array",
-            "description": "Portées accordées, au moins une. Une route hors de toutes les portées est refusée en 403. Pour n8n :\n`PRE_PROSPECTIONS_ECRIRE` + `REFERENTIELS_LIRE`.",
+            "description": "Portées accordées, au moins une. Une route hors de toutes les portées est refusée en 403. Pour n8n :\n`PRE_PROSPECTIONS_ECRIRE` + `REFERENTIELS_LIRE`. `DECOMPTES_LIRE` et `DECOMPTES_ECRIRE` exigent un `compteCode` habilité sur les projets.",
             "example": [
               "PRE_PROSPECTIONS_ECRIRE",
               "REFERENTIELS_LIRE"
@@ -75368,7 +75761,9 @@
               "enum": [
                 "PRE_PROSPECTIONS_ECRIRE",
                 "PRE_PROSPECTIONS_LIRE",
-                "REFERENTIELS_LIRE"
+                "REFERENTIELS_LIRE",
+                "DECOMPTES_LIRE",
+                "DECOMPTES_ECRIRE"
               ]
             }
           },
@@ -75435,7 +75830,9 @@
               "enum": [
                 "PRE_PROSPECTIONS_ECRIRE",
                 "PRE_PROSPECTIONS_LIRE",
-                "REFERENTIELS_LIRE"
+                "REFERENTIELS_LIRE",
+                "DECOMPTES_LIRE",
+                "DECOMPTES_ECRIRE"
               ]
             }
           },
@@ -85063,6 +85460,48 @@
           }
         }
       },
+      "ControleDecompteDto": {
+        "type": "object",
+        "description": "Contrôles d'un décompte : son identité et ses anomalies, ERREUR d'abord ; liste vide = rien à signaler.",
+        "properties": {
+          "decompteId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Identifiant du décompte (PrjWorkingOut.PKey)."
+          },
+          "code": {
+            "type": "string",
+            "description": "Code du décompte."
+          },
+          "lotCode": {
+            "type": "string",
+            "description": "Code du lot (marché)."
+          },
+          "projetCode": {
+            "type": "string",
+            "description": "Code du projet du lot."
+          },
+          "fournisseurNom": {
+            "type": "string",
+            "description": "Fournisseur du décompte, à défaut celui du lot."
+          },
+          "factureCode": {
+            "type": "string",
+            "description": "Code de la facture du décompte (PrjWorkingOut.BuyDocumentId), null si non facturé."
+          },
+          "verrouille": {
+            "type": "boolean",
+            "description": "true si le décompte n'est plus modifiable (facturé, référencé par une pièce, pas le dernier)."
+          },
+          "anomalies": {
+            "type": "array",
+            "description": "Anomalies, ERREUR d'abord.",
+            "items": {
+              "$ref": "#/components/schemas/AnomalieDto"
+            }
+          }
+        }
+      },
       "TotauxDecomptesDto": {
         "type": "object",
         "description": "Totaux de la liste des décomptes : mêmes filtres, toutes pages ; une clé par colonne de montant de la liste.",
@@ -85119,6 +85558,56 @@
           "resteARegler": {
             "type": "number",
             "description": "Σ resteARegler."
+          }
+        }
+      },
+      "ControlesDecomptesDto": {
+        "type": "object",
+        "description": "Contrôles des décomptes de la liste : décomptes examinés, comptage par code et page des décomptes en anomalie.",
+        "properties": {
+          "controles": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Nombre de décomptes examinés : ceux des filtres de liste, avant gravite / codes."
+          },
+          "parCode": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Code → nombre de décomptes portant ce code, après gravite / codes ; codes à 0 absents."
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageDtoControleDecompteDto",
+            "description": "Décomptes gardant au moins une anomalie après gravite / codes, date puis code décroissants."
+          }
+        }
+      },
+      "PageDtoControleDecompteDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ControleDecompteDto"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

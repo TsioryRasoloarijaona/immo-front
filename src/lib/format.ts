@@ -51,7 +51,7 @@ export function formatRatio(value: number): string {
   return formatNumber(value, Number.isInteger(value) ? 0 : 2);
 }
 
-function sansZerosFinaux(texte: string): string {
+export function sansZerosFinaux(texte: string): string {
   if (!texte.includes(',')) return texte;
   // eslint-disable-next-line sonarjs/super-linear-regex -- appliquée à un nombre déjà formaté, quelques caractères
   return texte.replace(/0+$/, '').replace(/,$/, '');
