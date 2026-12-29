@@ -32,6 +32,8 @@ import type {
   PrevisionsSaisieLotDto,
   PrevisionsSaisieRequest,
   RemboursementsLotDto,
+  ControleDecompteDto,
+  ControlesDecomptesDto,
   CopierLotRequest,
   CreerLotRequest,
   DecompteDetailDto,
@@ -252,6 +254,16 @@ export function listDecomptes(filtres: FiltresDecomptes = {}, pageable?: Pageabl
 
 export function getDecompte(id: UUID): Promise<DecompteDetailDto> {
   return request('GET', `${DECOMPTES}/${id}`);
+}
+
+/** FEATURE-anomalies-decomptes.md : contrôles des valeurs enregistrées. */
+export function getControlesDecompte(id: UUID): Promise<ControleDecompteDto> {
+  return request('GET', `${DECOMPTES}/${id}/controles`);
+}
+
+/** Environ 2 s sur toute la base : à charger à part de la liste. */
+export function getControlesDecomptes(filtres: FiltresDecomptes, page: number, size: number): Promise<ControlesDecomptesDto> {
+  return request('GET', `${DECOMPTES}/controles`, { query: { ...filtres, page, size } });
 }
 
 /** FEATURE-imp3 R1 : 200 [] sans droit d'impression ; 404 comme la fiche. */

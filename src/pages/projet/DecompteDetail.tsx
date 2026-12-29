@@ -4,6 +4,7 @@ import { AlertTriangle } from 'lucide-react';
 import MenuImpressionsAchat from '../../components/achat/MenuImpressionsAchat';
 import { getImpressionsAchat, impressionAchatPdf } from '../../lib/apiAchat';
 import PageShell from '../../components/PageShell';
+import PastilleAnomalies from '../../components/projet/AnomaliesDecompte';
 import BarreActionsDecompte, { type ActionDecompte } from '../../components/projet/BarreActionsDecompte';
 import DialogueRecalculDecompte from '../../components/projet/DialogueRecalculDecompte';
 import FormulaireRetenuesDecompte from '../../components/projet/FormulaireRetenuesDecompte';
@@ -16,6 +17,7 @@ import {
   enregistrerDecompte,
   getDecompte,
   genererPieceDecompte,
+  getControlesDecompte,
   getImpressionsDecompte,
   getLignesRechargeesDecompte,
   impressionDecomptePdf,
@@ -23,11 +25,13 @@ import {
   rechargerCumulsDecompte,
   supprimerDecompte,
 } from '../../lib/apiProjet';
+import { etatAnomalies } from '../../lib/anomaliesDecompte';
 import { useConfirm } from '../../lib/confirmContext';
 import { formatCurrency, formatDate } from '../../lib/format';
 import { useToast } from '../../lib/toastContext';
 import { demandeDepuis, lignesSaisies, saisieDepuis, type SaisieDecompte } from '../../lib/saisieDecompte';
 import { extrasSaisis, retenuesSaisies } from '../../lib/saisieExtrasDecompte';
+import { useApi } from '../../lib/useApi';
 import type { DecompteDetailDto } from '../../types/projet';
 import { BadgeStatut, EtatFiche } from './commun';
 import { useFiche } from './hooks';
@@ -153,6 +157,9 @@ function Fiche({ initial }: Readonly<{ initial: DecompteDetailDto }>) {
   const [occupe, setOccupe] = useState(false);
   const [dialogue, setDialogue] = useState(false);
   const lectureSeule = !d.peutModifier;
+  // `d` change après chaque écriture : les contrôles, faits sur l'enregistré, sont relus.
+  const controles = useApi(() => getControlesDecompte(d.id), [d]);
+  const anomalies = etatAnomalies(controles.loading ? null : controles.data?.anomalies ?? null, controles.error);
 
   function appliquer(x: DecompteDetailDto) {
     setD(x);
@@ -272,6 +279,7 @@ function Fiche({ initial }: Readonly<{ initial: DecompteDetailDto }>) {
             Lot {d.lotCode ?? d.lotDescription ?? ''}
           </Link>
           <span className="text-body text-muted-foreground">{[d.projetCode, d.fournisseurNom].filter(Boolean).join(' · ')}</span>
+          {(anomalies.statut !== 'connu' || anomalies.anomalies.length > 0) && <PastilleAnomalies etat={anomalies} />}
           {d.dernier && <Badge tone="info">Dernier décompte</Badge>}
           {d.verrouille && <Badge tone="warning">Verrouillé{d.motifVerrou ? ` : ${d.motifVerrou}` : ''}</Badge>}
         </>
@@ -288,6 +296,7 @@ function Fiche({ initial }: Readonly<{ initial: DecompteDetailDto }>) {
         <TablesDecompte
           totaux={totaux}
           reglements={d.reglements}
+          anomalies={anomalies}
           lignes={lignes}
           approvisionnements={d.approvisionnements}
           lotId={d.lotId}

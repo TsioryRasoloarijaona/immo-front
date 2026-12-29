@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import DataGrid, { type ColonneGrille } from '../../components/DataGrid';
+import { ListeAnomalies } from '../../components/projet/AnomaliesDecompte';
 import BarreExtrasDecompte from '../../components/projet/BarreExtrasDecompte';
 import DialogueLigneBordereauExtra from '../../components/projet/DialogueLigneBordereauExtra';
 import { Card, EmptyState } from '../../components/ui';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
+import { resumeAnomalies, type EtatAnomalies } from '../../lib/anomaliesDecompte';
 import type { LigneSaisie } from '../../lib/saisieDecompte';
 import { extraDepuisBordereau, extraVide, recopieeDuBordereau, retenueVide, type ExtraSaisie, type RetenueSaisie } from '../../lib/saisieExtrasDecompte';
 import type { UUID } from '../../types';
@@ -254,9 +256,21 @@ function colonnesLignes(
   }];
 }
 
+function OngletAnomalies({ etat }: Readonly<{ etat: EtatAnomalies }>) {
+  return (
+    <Card title="Anomalies">
+      <div className="flex flex-col gap-2">
+        <p className="text-body text-muted-foreground">Contrôles faits sur les valeurs enregistrées. « À vérifier » signale un point à examiner, pas une erreur prouvée.</p>
+        {etat.anomalies.length > 0 ? <ListeAnomalies anomalies={etat.anomalies} /> : <EmptyState title={resumeAnomalies(etat)} />}
+      </div>
+    </Card>
+  );
+}
+
 /** Onglets de la fiche : `totaux` est le contenu du premier (montants, facture, retenues). */
 export function TablesDecompte({
   totaux,
+  anomalies,
   reglements,
   lignes,
   approvisionnements,
@@ -270,6 +284,7 @@ export function TablesDecompte({
   onRetenues,
 }: Readonly<{
   totaux: ReactNode;
+  anomalies: EtatAnomalies;
   reglements: ReglementFactureDto[];
   lignes: LigneSaisie[];
   approvisionnements: LigneApprovisionnementDto[];
@@ -293,6 +308,7 @@ export function TablesDecompte({
         <TabsTrigger value="appro">Approvisionnement</TabsTrigger>
         <TabsTrigger value="extras">Travaux supplémentaires</TabsTrigger>
         <TabsTrigger value="retenues">Retenues forfaitaires</TabsTrigger>
+        <TabsTrigger value="anomalies">Anomalies{anomalies.anomalies.length > 0 ? ` (${anomalies.anomalies.length})` : ''}</TabsTrigger>
       </TabsList>
       <TabsContent value="totaux" className="flex flex-col gap-3">
         {totaux}
@@ -329,6 +345,9 @@ export function TablesDecompte({
           onAjouter={() => onRetenues([...retenues, retenueVide()])}
           onSupprimer={(ids) => onRetenues(retenues.filter((r) => !ids.has(r.id)))}
         />
+      </TabsContent>
+      <TabsContent value="anomalies">
+        <OngletAnomalies etat={anomalies} />
       </TabsContent>
     </Tabs>
   );

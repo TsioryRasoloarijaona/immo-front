@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import PageListe from '../../components/liste/PageListe';
@@ -11,6 +11,7 @@ import { ErrorState } from '../../components/ui';
 import { Button } from '../../components/ui/button';
 import { DEFAULT_PAGE_SIZE } from '../../lib/api';
 import { creerDecompte, EXPORT_DECOMPTES, getTotauxDecomptes, listDecomptes, supprimerDecompte } from '../../lib/apiProjet';
+import { itemsGravite, pageDecomptes, TOUS_LES_DECOMPTES } from '../../lib/anomaliesDecompte';
 import { listEntitesJuridiques } from '../../lib/apiEntites';
 import { useConfirm } from '../../lib/confirmContext';
 import { pluriel } from '../../lib/format';
@@ -21,8 +22,8 @@ import { useExportListe } from '../../lib/useExportListe';
 import type { FiltresDecomptes } from '../../types/projet';
 import DialogueRecalculDecompte from '../../components/projet/DialogueRecalculDecompte';
 import { CorpsListe } from './commun';
-import { COLONNES_DECOMPTES, totauxBandeDecomptes } from './colonnesDecomptes';
-import { fournisseursItems, libelleReferentiel, useReferentielsProjet } from './hooks';
+import { colonnesAvecAnomalies, totauxBandeDecomptes } from './colonnesDecomptes';
+import { fournisseursItems, libelleReferentiel, useAnomaliesDecomptes, useReferentielsProjet } from './hooks';
 
 const CASE = 'flex items-center gap-1.5 text-body text-foreground';
 const TRI = ['docDate,desc', 'code,desc'];
@@ -42,6 +43,7 @@ export default function DecomptesList() {
   const [statutFactureId, setStatutFactureId] = useState<string | null>(null);
   const [sansFacture, setSansFacture] = useState(false);
   const [ecartSeulement, setEcartSeulement] = useState(false);
+  const [gravites, setGravites] = useState<string[]>([]);
   const [du, setDu] = useState('');
   const [au, setAu] = useState('');
   const [search, setSearch] = useState('');
@@ -64,6 +66,7 @@ export default function DecomptesList() {
     setStatutFactureId(null);
     setSansFacture(false);
     setEcartSeulement(false);
+    setGravites([]);
     setDu('');
     setAu('');
     setSearch('');
@@ -87,15 +90,20 @@ export default function DecomptesList() {
     search: debouncedSearch || undefined,
   };
   const cle = JSON.stringify(filtres);
-  const liste = useApi(() => listDecomptes(filtres, { page, size: DEFAULT_PAGE_SIZE, sort: TRI }), [cle, page]);
+  // L'API de liste ne filtre pas par anomalie : tout est chargé, puis filtré et paginé par pageDecomptes.
+  const parGravite = gravites.length > 0;
+  const demande = parGravite ? { page: 0, size: TOUS_LES_DECOMPTES } : { page, size: DEFAULT_PAGE_SIZE };
+  const liste = useApi(() => listDecomptes(filtres, { ...demande, sort: TRI }), [cle, demande.page, demande.size]);
+  const { connues, erreur: erreurControles, anomaliesDe } = useAnomaliesDecomptes(filtres, cle, liste.loading);
+  const colonnes = useMemo(() => colonnesAvecAnomalies(anomaliesDe), [anomaliesDe]);
   const totaux = useApi(() => getTotauxDecomptes(filtres), [cle], 'projet-decomptes-totaux');
   const exportListe = useExportListe(EXPORT_DECOMPTES, { ...filtres, sort: TRI }, 'decomptes');
 
-  // Filtre client : la page chargée seulement.
-  const rows = (liste.data?.content ?? []).filter((d) => !ecartSeulement || d.ecartSignificatif);
+  const { etat, rows } = pageDecomptes(liste, { ecartSeulement, gravites, page, connues, erreurControles });
   const ligne = rows.find((d) => d.id === selectionne);
-  const actifs = projetIds.length > 0 || !!lotId || !!societeId || !!fournisseurId || !!statutFactureId || sansFacture || ecartSeulement || !!du || !!au || !!search;
-  const decompte = liste.data ? pluriel(liste.data.totalElements, 'décompte') : undefined;
+  const actifs = parGravite || projetIds.length > 0 || !!lotId || !!societeId || !!fournisseurId || !!statutFactureId || sansFacture || ecartSeulement || !!du || !!au || !!search;
+  const graviteItems = itemsGravite(connues);
+  const decompte = etat.data ? pluriel(etat.data.totalElements, 'décompte') : undefined;
   const puces = [
     ...puceSelection('Projet', projetItems, projetIds),
     ...(lotId ? ['Un lot'] : []),
@@ -104,6 +112,7 @@ export default function DecomptesList() {
     ...puceUnique(statutItems, statutFactureId),
     ...(sansFacture ? ['Sans facture'] : []),
     ...(ecartSeulement ? ['Écart OMRAN seulement'] : []),
+    ...puceSelection('Anomalies', graviteItems, gravites),
     ...(search ? [`« ${search} »`] : []),
   ];
 
@@ -155,7 +164,7 @@ export default function DecomptesList() {
               Sans facture
             </label>
             <label className={CASE}>
-              <input type="checkbox" checked={ecartSeulement} onChange={(e) => setEcartSeulement(e.target.checked)} />
+              <input type="checkbox" checked={ecartSeulement} onChange={(e) => (parGravite ? changer(setEcartSeulement, e.target.checked) : setEcartSeulement(e.target.checked))} />
               Écart OMRAN seulement
             </label>
           </>
@@ -165,6 +174,7 @@ export default function DecomptesList() {
         <BoiteFiltre titre="Projet" mode="multiple" items={projetItems} valeur={projetIds} onChange={(v) => changer(setProjetIds, v)} />
         <BoiteFiltre titre="Fournisseur" mode="unique" items={fournisseurs} valeur={fournisseurId} onChange={(v) => changer(setFournisseurId, v)} />
         <BoiteFiltre titre="Statut facture" mode="unique" items={statutItems} valeur={statutFactureId} onChange={(v) => changer(setStatutFactureId, v)} />
+        <BoiteFiltre titre="Anomalies" mode="multiple" items={graviteItems} valeur={gravites} onChange={(v) => changer(setGravites, v)} />
       </PanneauFiltresCoches>
       {liste.error && (
         <div className="flex flex-col items-center gap-2 px-3 pt-2">
@@ -176,14 +186,15 @@ export default function DecomptesList() {
       )}
       {!liste.error && (
         <CorpsListe
-          etat={liste}
+          etat={etat}
           rows={rows}
-          colonnes={COLONNES_DECOMPTES}
+          colonnes={colonnes}
           cleOrdre="projet-decomptes"
           messageVide={actifs ? 'Aucun décompte pour ces filtres' : 'Aucun décompte dans votre périmètre'}
           onOuvrir={(id) => void navigate(`/projet/decomptes/${id}`)}
           onPage={setPage}
-          totauxServeur={totauxBandeDecomptes(totaux.data, totaux.loading, totaux.error, () => void totaux.refetch())}
+          // La bande porte sur les filtres du serveur, qui ignore celui des anomalies : masquée avec lui.
+          totauxServeur={parGravite ? undefined : totauxBandeDecomptes(totaux.data, totaux.loading, totaux.error, () => void totaux.refetch())}
           selection={{
             ids: new Set(selectionne ? [selectionne] : []),
             onToggle: (id) => setSelectionne((s) => (s === id ? null : id)),
@@ -191,7 +202,7 @@ export default function DecomptesList() {
           }}
         />
       )}
-      <BarreEtatListe lignes={decompte ?? '—'} selection={ligne ? ligne.code ?? '1 ligne' : 'aucune'} alerte={erreurSuppression ?? exportListe.erreur} />
+      <BarreEtatListe lignes={decompte ?? '—'} selection={ligne ? ligne.code ?? '1 ligne' : 'aucune'} alerte={erreurSuppression ?? exportListe.erreur ?? (erreurControles && 'Contrôles des anomalies indisponibles : actualisez la liste.')} />
       <BarreOutilsFlottante
         cle="projet-decomptes"
         ligneSelectionnee={!!ligne}
